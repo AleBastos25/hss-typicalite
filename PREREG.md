@@ -1,0 +1,48 @@
+# Pré-enregistrement
+
+Les données de pilote (`?mode=pilot`) et de test (`?mode=test`) ne sont jamais analysées avec les données réelles.
+
+## Question
+
+Les membres typiques d'une catégorie sont-ils vérifiés plus vite que les membres atypiques (Rosch, 1975 ; Rips, Shoben & Smith, 1973) ?
+Des agents LLM dotés de personas reproduisent-ils les jugements de typicalité humains, et ces jugements prédisent-ils les temps de réponse humains ?
+
+## Hypothèses
+
+- **H1 (principale, humains).** Pour les essais « oui » corrects, le temps de vérification diminue quand la typicalité augmente.
+- **H2.** La typicalité moyenne donnée par les LLM prédit le TR moyen humain par item, au-delà de la fréquence lexicale (Lexique 3.83) et de la longueur.
+- **H3.** La dispersion des notes entre personas est plus grande pour les catégories culturelles (sport, plat, métier) que pour les naturelles (oiseau, fruit, meuble) ; on examine la même chose chez les humains.
+- **H4.** La variance entre agents (jumeaux) est plus faible que la variance entre humains (« aplatissement »).
+- **H5 (exploratoire).** Le jumeau *i* prédit mieux les notes du participant *i* que celles des autres participants.
+
+## Mesures
+
+- TR (ms) des essais de vérification, réponse oui/non, exactitude.
+- Notes de typicalité 1–7 (membres seulement).
+- Typicalité d'un item pour le participant *p* = moyenne des notes **des autres participants** (*leave-one-out*). Analyse secondaire : la note du participant lui-même.
+
+## Exclusions
+
+- Essais : réponses fausses, TR < 200 ms, absence de réponse dans le délai de 2,5 s.
+- Participants : exactitude < 80 % sur les essais principaux, ou plus de 20 % d'essais sans réponse.
+- Les essais d'entraînement ne sont pas analysés.
+
+## Analyses
+
+- **H1.** Pour chaque participant, pente de la régression `log(TR) ~ typicalité` sur ses essais « oui » corrects ; test *t* de Student (unilatéral, pente < 0) sur les pentes des participants ; taille d'effet *d* et IC 95 %. Complément : modèle mixte `log(TR) ~ typicalité + type_catégorie + (1 | participant)`.
+- **H2.** Régression par item `TR_moyen ~ log_freq + n_lettres + typ_LLM`, comparée au même modèle avec `typ_humaine` ; corrélations de Pearson avec IC.
+- **H3.** Écart-type des notes par item (entre personas ; entre humains), comparé entre catégories naturelles et culturelles (test de Welch sur les items).
+- **H4.** Écart-type entre sujets par item : jumeaux vs humains (test de Wilcoxon apparié sur les items).
+- **H5.** Matrice des corrélations jumeau *i* × humain *j* ; statistique = moyenne de la diagonale − moyenne hors diagonale ; test par permutation (10 000).
+
+## Agents
+
+Modèles via OpenRouter : `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `mistralai/mistral-large-4-0` ; température 1 ; *k* = 5 échantillons par persona × catégorie ; 30 personas génériques (population francophone adulte) + 1 jumeau par participant (profil + TIPI uniquement, jamais ses réponses). Même consigne et même échelle que les humains. Deux formulations de consigne testées sur le pilote et rapportées.
+
+## Arrêt de la collecte
+
+Collecte arrêtée le **lundi 7 décembre 2026 à 9 h** (contrainte de calendrier du cours). Si moins de 10 participants valides, l'analyse est faite et présentée comme préliminaire ; la collecte peut rester ouverte et l'analyse sera mise à jour, en le signalant.
+
+## Écarts au plan
+
+Tout écart sera listé ici et dans le rapport.
