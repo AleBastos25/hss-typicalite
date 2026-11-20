@@ -1,0 +1,118 @@
+"""Fonctions d'analyse (chargement, exclusions, H1–H5). Utilisées par analysis/rapport.ipynb."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ROOT = Path(__file__).resolve().parent.parent
+STIM = pd.read_csv(ROOT / "stimuli" / "stimuli.csv")
+NATURELLES = ["oiseau", "fruit", "meuble"]
+CULTURELLES = ["sport", "plat", "métier"]
+
+
+# ------------------------------------------------------------------ humains
+def load_humans(folder: Path) -> dict[str, pd.DataFrame]:
+    """Lit tous les CSV jsPsych d'un dossier. Renvoie essais de vérification, notes et profils."""
+    sessions = [pd.read_csv(f) for f in sorted(Path(folder).glob("*.csv"))]
+    if not sessions:
+        raise FileNotFoundError(f"aucun CSV dans {folder}")
+    d = pd.concat(sessions, ignore_index=True)
+    d = d[d.session_type == "real"] if "real" in set(d.session_type) else d
+    trials = d[d.phase == "main"].copy()
+    trials["rt"] = pd.to_numeric(trials.rt, errors="coerce")
+    trials["correct"] = trials.correct.astype(str).str.lower() == "true"
+    trials["timeout"] = trials.timeout.astype(str).str.lower() == "true"
+    trials["is_member"] = trials.is_member.astype(int)
+    ratings = d[d.phase == "rating"][["participant", "version", "device", "item_id", "item", "category", "cat_type", "rating"]].copy()
+    ratings["rating"] = pd.to_numeric(ratings.rating)
+    prof = []
+    for pid, g in d.groupby("participant"):
+        p = json.loads(g.loc[g.phase == "profile", "response"].iloc[0])
+        t = json.loads(g.loc[g.phase == "tipi", "response"].iloc[0])
+        prof.append({"participant": pid, "version": g.version.iloc[0], "device": g.device.iloc[0], **p,
+                     **{k: v + 1 for k, v in t.items()}})
+    return {"trials": trials, "ratings": ratings, "profiles": pd.DataFrame(prof)}
+
+
+def exclusions(trials: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Applique les critères pré-enregistrés. Renvoie (tableau par participant, essais retenus pour l'analyse des TR)."""
+    per = trials.groupby("participant").agg(n_essais=("correct", "size"), exactitude=("correct", "mean"),
+                                            sans_reponse=("timeout", "mean"), version=("version", "first"),
+                                            appareil=("device", "first"))
+    per["exclu"] = (per.exactitude < 0.80) | (per.sans_reponse > 0.20)
+    keep = trials[~trials.participant.isin(per.index[per.exclu])]
+    keep = keep[keep.correct & ~keep.timeout & (keep.rt >= 200)].copy()
+    keep["log_rt"] = np.log(keep.rt)
+    return per, keep
+
+
+def loo_typicality(ratings: pd.DataFrame) -> pd.DataFrame:
+    """Typicalité de chaque item pour chaque participant = moyenne des notes des AUTRES participants."""
+    s = ratings.groupby("item_id").rating.agg(["sum", "count"])
+    r = ratings.merge(s, left_on="item_id", right_index=True)
+    r["typ_loo"] = (r["sum"] - r.rating) / (r["count"] - 1)
+    all_parts = ratings.participant.unique()
+    # Un participant de la version courte n'a pas noté les items « longs » : on utilise alors la moyenne de tous.
+    grid = pd.MultiIndex.from_product([all_parts, s.index], names=["participant", "item_id"]).to_frame(index=False)
+    grid = grid.merge(r[["participant", "item_id", "typ_loo", "rating"]], how="left")
+    grid["typ_loo"] = grid.typ_loo.fillna(grid.item_id.map(s["sum"] / s["count"]))
+    return grid.rename(columns={"rating": "typ_propre"})
+
+
+def mean_ci(x: np.ndarray, conf: float = 0.95) -> tuple[float, float, float]:
+    x = np.asarray(x, float)
+    m, se = x.mean(), x.std(ddof=1) / np.sqrt(len(x))
+    h = se * stats.t.ppf((1 + conf) / 2, len(x) - 1)
+    return m, m - h, m + h
+
+
+def h1_slopes(rt_yes: pd.DataFrame, col: str = "typ_loo") -> pd.DataFrame:
+    """Pente log(TR) ~ typicalité par participant (essais « oui » corrects)."""
+    rows = []
+    for pid, g in rt_yes.groupby("participant"):
+        g = g.dropna(subset=[col])
+        if g[col].nunique() > 2 and len(g) >= 10:
+            res = stats.linregress(g[col], g.log_rt)
+            rows.append({"participant": pid, "pente": res.slope, "n": len(g)})
+    return pd.DataFrame(rows)
+
+
+def one_sample_test(x: pd.Series) -> dict:
+    t = stats.ttest_1samp(x, 0, alternative="less")
+    m, lo, hi = mean_ci(x)
+    return {"N": len(x), "moyenne": m, "IC95_bas": lo, "IC95_haut": hi, "t": t.statistic, "p_unilatéral": t.pvalue,
+            "d_Cohen": m / x.std(ddof=1)}
+
+
+# ------------------------------------------------------------------ agents
+def load_agents(path: Path) -> pd.DataFrame:
+    """Archive JSONL → une ligne par (modèle, persona, échantillon, item)."""
+    rows = []
+    if not Path(path).exists():
+        return pd.DataFrame(columns=["model", "persona_id", "category", "sample", "item", "rating"])
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        if r["ratings"]:
+            for item, v in r["ratings"].items():
+                rows.append({"model": r["model"].split("/")[-1], "persona_id": r["persona_id"], "category": r["category"],
+                             "sample": r["sample"], "item": item, "rating": v})
+    a = pd.DataFrame(rows)
+    return a.merge(STIM[["item", "item_id", "cat_type"]], on="item", how="left") if len(a) else a
+
+
+def permutation_twins(h_mat: np.ndarray, t_mat: np.ndarray, n_perm: int = 10000, seed: int = 0) -> dict:
+    """h_mat, t_mat : participants × items (mêmes lignes = paires humain/jumeau). Statistique = diag − hors-diag."""
+    n = len(h_mat)
+    C = np.array([[np.corrcoef(h_mat[i], t_mat[j])[0, 1] for j in range(n)] for i in range(n)])
+    off = ~np.eye(n, dtype=bool)
+    stat = np.nanmean(np.diag(C)) - np.nanmean(C[off])
+    rng = np.random.default_rng(seed)
+    null = []
+    for _ in range(n_perm):
+        p = rng.permutation(n)
+        Cp = C[:, p]
+        null.append(np.nanmean(np.diag(Cp)) - np.nanmean(Cp[off]))
+    return {"C": C, "stat": stat, "p": (np.sum(np.array(null) >= stat) + 1) / (n_perm + 1)}
