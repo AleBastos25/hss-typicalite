@@ -2,7 +2,11 @@
 // Voir README.md pour le protocole. Paramètres d'URL : ?mode=pilot | ?mode=test
 "use strict";
 
-const jsPsych = initJsPsych();
+const jsPsych = initJsPsych({ show_progress_bar: true, auto_update_progress_bar: false, message_progress_bar: "" });
+
+// Progression = essais chronométrés + notes faits / total de la version choisie
+let DONE = 0, TOTAL = 1;
+const tick = () => { DONE += 1; jsPsych.progressBar.progress = Math.min(1, DONE / TOTAL); };
 
 // ---------- Paramètres ----------
 const FIXATION_MS = 500;
@@ -15,6 +19,8 @@ const PARTICIPANT = "P-" + Math.random().toString(36).slice(2, 6).toUpperCase();
 const KEY_OUI = "y", KEY_NON = "n";
 
 const CAT_ARTICLE = { oiseau: "un oiseau", fruit: "un fruit", meuble: "un meuble", sport: "un sport", plat: "un plat", "métier": "un métier", "véhicule": "un véhicule" };
+const KEY_REMINDER = IS_MOBILE ? "" :
+  '<div class="rappel"><span><span class="touche">N</span>non</span><span><span class="touche">Y</span>oui</span></div>';
 const CAT_DE = { oiseau: "d'oiseau", fruit: "de fruit", meuble: "de meuble", sport: "de sport", plat: "de plat", "métier": "de métier" };
 
 jsPsych.data.addProperties({ participant: PARTICIPANT, session_type: SESSION_TYPE, device: DEVICE,
@@ -25,7 +31,7 @@ let VERSION = null; // "courte" | "longue"
 // ---------- Écran trop petit ----------
 const tooSmall = {
   timeline: [{ type: jsPsychHtmlButtonResponse, choices: [],
-    stimulus: "<p>Votre écran est trop petit pour cette expérience (moins de 320 px de large). Merci d'utiliser un téléphone plus grand ou un ordinateur.</p>" }],
+    stimulus: "<p>Cet écran fait moins de 320 px de large : les mots ne s'afficheraient pas correctement. Ouvrez le lien sur un téléphone plus grand ou un ordinateur.</p>" }],
   conditional_function: () => window.innerWidth < 320,
 };
 
@@ -33,28 +39,30 @@ const tooSmall = {
 const consent = {
   type: jsPsychHtmlButtonResponse,
   stimulus: `
-    <h2>Catégories et mots</h2>
-    <p>Merci de votre intérêt ! Cette expérience fait partie d'un projet du cours
-    <i>Approches expérimentales de la cognition</i> (École polytechnique).</p>
-    <ul>
-      <li>Durée : <b>environ 5 minutes</b> (version courte) ou 10 minutes (version longue), au choix.</li>
-      <li>Vous verrez des mots et déciderez s'ils appartiennent à une catégorie, puis noterez quelques exemples.</li>
-      <li>La participation est <b>volontaire et anonyme</b> : aucun nom ni e-mail n'est demandé. Vous pouvez arrêter à tout moment en fermant la page.</li>
-      <li>Les réponses anonymes seront publiées sur GitHub et comparées à celles d'<b>agents d'intelligence artificielle</b> simulant des participants.</li>
-      <li>Contact : ${CONTACT_EMAIL}</li>
+    <h1 class="titre">Un moineau est-il <span class="cat-encre">un oiseau</span> ?</h1>
+    <p>Vous allez répondre à ce genre de question, le plus vite possible, puis noter quelques exemples.
+    C'est une expérience de sciences cognitives menée dans le cadre d'un cours de l'École polytechnique.</p>
+    <ul class="faits">
+      <li>5 minutes, ou 10 si vous choisissez la version longue.</li>
+      <li>Anonyme : ni nom ni e-mail. Vous pouvez arrêter à tout moment en fermant la page.</li>
+      <li>Les réponses anonymes seront publiées sur GitHub et comparées à celles d'agents d'intelligence artificielle qui simulent des participants.</li>
     </ul>
-    <p>Il vous faut un endroit calme, sans interruption.</p>`,
-  choices: ["J'accepte de participer"],
+    <p class="discret">Installez-vous au calme, sans interruption. Une question : ${CONTACT_EMAIL}</p>`,
+  choices: ["J'accepte et je commence"],
   data: { phase: "consent" },
 };
 
 const versionChoice = {
   type: jsPsychHtmlButtonResponse,
-  stimulus: "<p>Quelle version préférez-vous ?</p>",
-  choices: ["Courte (~5 min)", "Longue (~10 min)"],
+  stimulus: "<h1 class=\"titre\">Combien de temps avez-vous ?</h1>",
+  // Ordre : la version complète en premier et mise en avant ; la version courte reste disponible, plus discrète.
+  choices: ["Je fais l'expérience complète<small>10 minutes, deux fois plus de mots : vos réponses pèsent plus dans les résultats</small>", "Plutôt 5 minutes"],
+  css_classes: ["choix"],
   data: { phase: "version" },
   on_finish: (d) => {
-    VERSION = d.response === 0 ? "courte" : "longue";
+    VERSION = d.response === 0 ? "longue" : "courte";
+    const n = STIMULI.filter((s) => VERSION === "longue" || s.short);
+    TOTAL = n.length + n.filter((s) => Number(s.is_member) === 1).length;
     jsPsych.data.addProperties({ version: VERSION });
   },
 };
@@ -62,7 +70,7 @@ const versionChoice = {
 // ---------- Profil + TIPI ----------
 const profile = {
   type: jsPsychSurveyMultiChoice,
-  preamble: "<p>Quelques questions sur vous (anonymes).</p>",
+  preamble: "<h1 class=\"titre\">Qui êtes-vous ?</h1><p class=\"discret\">Quatre questions, en tranches larges, pour comparer les réponses entre profils.</p>",
   questions: [
     { name: "age", prompt: "Âge", options: ["18–20 ans", "21–23 ans", "24 ans ou plus"], required: true },
     { name: "langue", prompt: "Langue maternelle", options: ["Français", "Autre"], required: true },
@@ -79,10 +87,11 @@ const TIPI_ITEMS = [
   "sympathique, chaleureux(se)", "désorganisé(e), négligent(e)", "calme, émotionnellement stable",
   "conventionnel(le), peu créatif(ve)",
 ];
-const TIPI_LABELS = ["1<br>Pas du tout d'accord", "2", "3", "4", "5", "6", "7<br>Tout à fait d'accord"];
+const TIPI_LABELS = ["1", "2", "3", "4", "5", "6", "7"];
 const tipi = {
   type: jsPsychSurveyLikert,
-  preamble: "<p><b>Je me vois comme quelqu'un de…</b><br><small>(1 = pas du tout d'accord, 7 = tout à fait d'accord)</small></p>",
+  preamble: `<h1 class="titre">Je me vois comme quelqu'un de…</h1>
+    <div class="likert-bornes"><span>1 : pas du tout d'accord</span><span>7 : tout à fait d'accord</span></div>`,
   questions: TIPI_ITEMS.map((t, i) => ({ prompt: t, labels: TIPI_LABELS, name: `tipi_${i + 1}`, required: true })),
   button_label: "Continuer",
   data: { phase: "tipi" },
@@ -90,21 +99,22 @@ const tipi = {
 
 // ---------- Essai de vérification ----------
 function verificationTrial(stim, phase) {
-  const html = `<div class="word">${stim.item.toUpperCase()}</div><div class="cat">est-ce ${CAT_ARTICLE[stim.category].replace(/ (\S+)$/, " <b>$1</b>")} ?</div>`;
+  const html = `<div class="mot">${stim.item}</div><div class="question">est-ce ${CAT_ARTICLE[stim.category].replace(/ (\S+)$/, " <b>$1</b>")} ?</div>${KEY_REMINDER}`;
   const common = {
     stimulus: html,
     trial_duration: DEADLINE_MS,
+    css_classes: IS_MOBILE ? ["uni", "mobile-resp"] : ["uni"],
     data: { phase, item_id: stim.item_id, category: stim.category, cat_type: stim.cat_type, item: stim.item,
             is_member: Number(stim.is_member), foil_type: stim.foil_type },
   };
   const response = IS_MOBILE
-    ? { type: jsPsychHtmlButtonResponse, choices: ["NON", "OUI"], css_classes: ["mobile-resp"],
+    ? { type: jsPsychHtmlButtonResponse, choices: ["Non", "Oui"],
         on_finish: (d) => scoreTrial(d, d.response === null ? null : (d.response === 1 ? "oui" : "non")), ...common }
     : { type: jsPsychHtmlKeyboardResponse, choices: [KEY_OUI, KEY_NON],
         on_finish: (d) => scoreTrial(d, d.response === null ? null : (d.response === KEY_OUI ? "oui" : "non")), ...common };
   return [
-    { type: jsPsychHtmlKeyboardResponse, stimulus: '<div class="fixation">+</div>', choices: "NO_KEYS",
-      trial_duration: FIXATION_MS, data: { phase: "fixation" } },
+    { type: jsPsychHtmlKeyboardResponse, stimulus: '<div class="fixation">+</div>' + KEY_REMINDER, choices: "NO_KEYS",
+      trial_duration: FIXATION_MS, css_classes: ["uni"], data: { phase: "fixation" } },
     response,
   ];
 }
@@ -113,36 +123,36 @@ function scoreTrial(d, answer) {
   d.answer = answer;
   d.timeout = answer === null;
   d.correct = answer === null ? false : (answer === "oui") === (d.is_member === 1);
+  if (d.phase === "main") tick();
 }
 
 const tooSlow = {
-  timeline: [{ type: jsPsychHtmlKeyboardResponse, stimulus: '<p class="slow">Trop lent !</p>', choices: "NO_KEYS",
-    trial_duration: 700, data: { phase: "feedback" } }],
+  timeline: [{ type: jsPsychHtmlKeyboardResponse, stimulus: '<p class="retour lent">Trop lent</p>', choices: "NO_KEYS",
+    trial_duration: 700, css_classes: ["uni"], data: { phase: "feedback" } }],
   conditional_function: () => jsPsych.data.get().last(1).values()[0].timeout === true,
 };
 
 const practiceFeedback = {
-  type: jsPsychHtmlKeyboardResponse, choices: "NO_KEYS", trial_duration: 800, data: { phase: "feedback" },
+  type: jsPsychHtmlKeyboardResponse, choices: "NO_KEYS", trial_duration: 800, css_classes: ["uni"], data: { phase: "feedback" },
   stimulus: () => {
     const last = jsPsych.data.get().last(1).values()[0];
-    if (last.timeout) return '<p class="slow">Trop lent !</p>';
-    return last.correct ? '<p class="feedback-ok">Correct</p>' : '<p class="feedback-err">Erreur</p>';
+    if (last.timeout) return '<p class="retour lent">Trop lent</p>';
+    return last.correct ? '<p class="retour ok">Correct</p>' : '<p class="retour err">Erreur</p>';
   },
 };
 
 const responseHelp = IS_MOBILE
-  ? "<p>Touchez <b>OUI</b> (pouce droit) ou <b>NON</b> (pouce gauche) en bas de l'écran.</p>"
-  : `<div class="keys"><span><span class="key">N</span> = non</span><span><span class="key">Y</span> = oui</span></div>
-     <p>Gardez deux doigts posés sur <b>Y</b> et <b>N</b> pendant toute l'expérience.</p>`;
+  ? "<p>Touchez <b>Oui</b> avec le pouce droit, <b>Non</b> avec le pouce gauche. Les deux boutons sont en bas de l'écran.</p>"
+  : "<p>Appuyez sur <span class=\"touche\">Y</span> pour oui, <span class=\"touche\">N</span> pour non. Gardez un doigt sur chaque touche.</p>";
 
 const verifInstructions = {
   type: jsPsychHtmlButtonResponse,
   stimulus: () => `
-    <p>Vous allez voir un mot et une catégorie, par exemple :</p>
-    <div class="word">MOINEAU</div><div class="cat">est-ce un <b>oiseau</b> ?</div>
-    <p>Répondez <b>le plus vite possible</b>, sans faire d'erreurs : <b>oui</b> si c'est un membre de la catégorie, <b>non</b> sinon.</p>
+    <h1 class="titre">Oui ou non, le plus vite possible</h1>
+    <div class="exemple"><div class="mot">moineau</div><div class="question">est-ce un <b>oiseau</b> ?</div></div>
+    <p>Répondez oui si le mot fait partie de la catégorie, non sinon. Allez vite, mais sans vous tromper.</p>
     ${responseHelp}
-    <p>On commence par un court entraînement.</p>`,
+    <p class="discret">Six essais d'entraînement d'abord, avec correction.</p>`,
   choices: ["Commencer l'entraînement"],
   data: { phase: "instructions" },
 };
@@ -154,8 +164,8 @@ const PRACTICE = [
 const practiceLoop = {
   timeline: [
     { timeline: PRACTICE.flatMap((s) => [...verificationTrial(s, "practice"), practiceFeedback]) },
-    { type: jsPsychHtmlButtonResponse, stimulus: "<p>Fin de l'entraînement.</p>",
-      choices: ["Refaire l'entraînement", "Commencer l'expérience"], data: { phase: "practice_end" } },
+    { type: jsPsychHtmlButtonResponse, stimulus: "<h1 class=\"titre\">Entraînement terminé</h1><p>Désormais, plus de correction : seul un « trop lent » s'affiche si vous dépassez 2,5 secondes.</p>",
+      choices: ["Refaire l'entraînement", "Commencer"], data: { phase: "practice_end" } },
   ],
   loop_function: (data) => data.values().slice(-1)[0].response === 0,
 };
@@ -167,8 +177,8 @@ function mainBlocks(version) {
   const per = Math.ceil(shuffled.length / nBlocks);
   const timeline = [];
   for (let b = 0; b < nBlocks; b++) {
-    if (b > 0) timeline.push({ type: jsPsychHtmlButtonResponse, stimulus: "<p>Petite pause. Continuez quand vous êtes prêt(e).</p>",
-      choices: ["Continuer"], data: { phase: "pause" } });
+    if (b > 0) timeline.push({ type: jsPsychHtmlButtonResponse, stimulus: "<h1 class=\"titre\">Pause</h1><p>Vous êtes à mi-chemin. Reprenez quand vous voulez.</p>",
+      choices: ["Reprendre"], data: { phase: "pause" } });
     for (const s of shuffled.slice(b * per, (b + 1) * per)) timeline.push(...verificationTrial(s, "main"), tooSlow);
   }
   return timeline;
@@ -181,21 +191,22 @@ const mainPhase = { timeline: [byVersion("courte", mainBlocks("courte")), byVers
 // ---------- Jugements de typicalité ----------
 const ratingInstructions = {
   type: jsPsychHtmlButtonResponse,
-  stimulus: `<p>Dernière partie. Pour chaque membre d'une catégorie, indiquez <b>à quel point c'est un bon exemple</b> de cette catégorie.</p>
-    <p>1 = très mauvais exemple, 7 = excellent exemple. Il n'y a pas de bonne réponse : donnez votre impression.</p>`,
-  choices: ["Commencer"],
+  stimulus: `<h1 class="titre">Dernière partie : notez chaque exemple</h1>
+    <p>Un moineau est un oiseau, une autruche aussi, mais le moineau semble un « meilleur » exemple.
+    Notez de 1 (très mauvais exemple) à 7 (excellent exemple). Pas de chrono, pas de bonne réponse : donnez votre impression.</p>`,
+  choices: ["Noter les exemples"],
   data: { phase: "instructions" },
 };
 
 function ratingTrial(s) {
   return {
     type: jsPsychHtmlButtonResponse,
-    css_classes: ["rating"],
-    stimulus: `<p class="cat">Dans quelle mesure</p><div class="word">${s.item}</div><p class="cat">est-il un bon exemple <b>${CAT_DE[s.category]}</b> ?</p>`,
+    css_classes: ["uni", "echelle"],
+    stimulus: `<div class="mot">${s.item}</div><div class="question">est-ce un bon exemple <b>${CAT_DE[s.category]}</b> ?</div>`,
     choices: ["1", "2", "3", "4", "5", "6", "7"],
-    prompt: '<div class="scale-labels"><span>très mauvais exemple</span><span>excellent exemple</span></div>',
+    prompt: '<div class="bornes"><span>très mauvais</span><span>excellent</span></div>',
     data: { phase: "rating", item_id: s.item_id, category: s.category, cat_type: s.cat_type, item: s.item },
-    on_finish: (d) => { d.rating = d.response === null ? null : d.response + 1; },
+    on_finish: (d) => { d.rating = d.response === null ? null : d.response + 1; tick(); },
   };
 }
 const ratingsFor = (version) => jsPsych.randomization.shuffle(
@@ -219,11 +230,12 @@ const debrief = {
   type: jsPsychHtmlButtonResponse,
   stimulus: () => {
     const failed = jsPsych.data.get().filter({ trial_type: "pipe" }).values().some((d) => d.success === false);
-    return `<h2>Merci beaucoup !</h2>
-      ${failed ? "<p><b>Attention :</b> l'envoi des données a échoué. Pourriez-vous l'indiquer par e-mail ? Merci !</p>" : "<p>Vos réponses ont bien été enregistrées.</p>"}
-      <p>Le but : les membres <i>typiques</i> d'une catégorie (moineau → oiseau) sont reconnus plus vite que les membres <i>atypiques</i>
-      (autruche → oiseau) (Rosch, 1975). Nous comparons aussi vos jugements à ceux d'agents d'IA simulant des personnes.</p>
-      <p>Votre code anonyme : <b>${PARTICIPANT}</b>. Vous pouvez fermer la page.</p>`;
+    return `<h1 class="titre">Merci !</h1>
+      ${failed ? `<p>Vos réponses n'ont pas pu être envoyées (problème de connexion). Écrivez à ${CONTACT_EMAIL} en indiquant le code ${PARTICIPANT}.</p>` : "<p>Vos réponses sont enregistrées. Vous pouvez fermer la page.</p>"}
+      <p>Ce que nous mesurons : on reconnaît plus vite qu'un moineau est un oiseau qu'une autruche, parce que le moineau est plus proche
+      de l'idée qu'on se fait d'un oiseau (Rosch, 1975). Nous posons aussi les mêmes questions à des intelligences artificielles,
+      pour voir si elles « pensent » les catégories comme nous.</p>
+      <p class="discret">Votre code anonyme : ${PARTICIPANT}. Le lien vers l'expérience peut circuler librement.</p>`;
   },
   choices: [],
   data: { phase: "debrief" },

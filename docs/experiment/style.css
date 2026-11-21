@@ -1,28 +1,151 @@
-html, body { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-.jspsych-content { max-width: 680px; padding: 0 14px; font-size: 18px; line-height: 1.45; }
-.jspsych-content p, .jspsych-content li { text-align: left; }
-.word { font-size: 46px; font-weight: 700; letter-spacing: 1px; margin-bottom: 18px; }
-.cat { font-size: 26px; }
-.cat b { text-transform: uppercase; }
-.fixation { font-size: 48px; }
-.feedback-ok { color: #1a7f37; font-size: 28px; }
-.feedback-err { color: #c62828; font-size: 28px; }
-.slow { color: #c62828; font-size: 26px; }
-.keys { display: flex; justify-content: center; gap: 40px; margin-top: 10px; }
-.key { border: 2px solid #333; border-radius: 6px; padding: 4px 14px; font-weight: 700; }
-/* Boutons OUI / NON sur mobile : grands, en bas, un par pouce */
-.mobile-resp .jspsych-html-button-response-btngroup {
-  position: fixed; bottom: 6vh; left: 0; right: 0;
-  display: flex !important; justify-content: space-between; padding: 0 5vw;
+/* Identité : le cahier d'écolier français (réglure Seyès).
+   - papier Seyès sur les écrans de lecture (consentement, consignes, fin) ;
+   - papier uni pendant les essais chronométrés : rien ne doit distraire de la mesure ;
+   - encre bleue = la catégorie et les actions ; rouge de correction = uniquement erreurs / trop lent. */
+:root {
+  --papier: #f6f8fc;
+  --ligne: #e1e8f5;
+  --ligne-forte: #c3d1ea;
+  --marge: #eab3b3;
+  --encre: #1d3a8a;
+  --graphite: #2b2f3a;
+  --gris: #6a7080;
+  --rouge: #c62d2d;
+  --vert: #24734a;
+  --f: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
 }
-.mobile-resp .jspsych-btn { font-size: 24px; padding: 22px 0; width: 40vw; }
-.rating .jspsych-html-button-response-btngroup { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.rating .jspsych-btn { min-width: 44px; font-size: 20px; padding: 12px 8px; margin: 0; }
-.scale-labels { display: flex; justify-content: space-between; font-size: 14px; color: #555; max-width: 420px; margin: 8px auto 0; }
-.jspsych-survey-likert-statement { font-size: 17px; }
-.jspsych-survey-likert-opts li { font-size: 12px; }
-@media (max-width: 500px) {
-  .word { font-size: 36px; }
-  .jspsych-survey-likert-opts li { padding: 0 !important; }
+
+html, body { margin: 0; background: var(--papier); color: var(--graphite); font-family: var(--f);
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+
+/* Réglure Seyès : interligne 8 px, ligne forte tous les 32 px, marge rouge */
+.jspsych-display-element {
+  font-family: var(--f); font-size: 18px; line-height: 1.5; color: var(--graphite);
+  background-color: var(--papier);
+  background-image:
+    linear-gradient(to right, transparent calc(max(16px, 6vw) - 1px), var(--marge) calc(max(16px, 6vw) - 1px), var(--marge) max(16px, 6vw), transparent max(16px, 6vw)),
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--ligne-forte) 31px 32px),
+    repeating-linear-gradient(to bottom, transparent 0 7px, var(--ligne) 7px 8px);
+}
+/* Essais : papier uni (jsPsych pose css_classes sur .jspsych-content) */
+.jspsych-display-element:has(.jspsych-content.uni) { background-image: none; }
+
+.jspsych-content-wrapper { min-height: 100dvh; }
+.jspsych-content { max-width: 34rem; padding: 32px 22px 40px max(30px, calc(6vw + 18px)); text-align: left; }
+.jspsych-content.uni { padding: 0 16px; text-align: center; max-width: 40rem; }
+
+/* ---------- Écrans de lecture ---------- */
+.titre { font-size: clamp(30px, 7vw, 42px); font-weight: 800; line-height: 1.1; letter-spacing: -0.01em;
+  color: var(--graphite); margin: 0 0 24px; }
+.titre .cat-encre { color: var(--encre); }
+.jspsych-content p { margin: 0 0 14px; max-width: 34rem; }
+.faits { list-style: none; padding: 0; margin: 0 0 20px; }
+.faits li { padding: 8px 0 8px 22px; position: relative; }
+.faits li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: var(--encre); }
+.discret { color: var(--gris); font-size: 15px; }
+.exemple { background: #fff; border: 1.5px solid var(--ligne-forte); border-radius: 10px; padding: 18px; margin: 6px 0 18px; text-align: center; }
+
+/* ---------- Boutons ---------- */
+.jspsych-btn {
+  font-family: var(--f); font-size: 18px; font-weight: 700; color: #fff; background: var(--encre);
+  border: 2px solid var(--encre); border-radius: 10px; padding: 13px 22px; margin: 6px 8px 6px 0; cursor: pointer;
+}
+.jspsych-btn:hover { background: #16306f; border-color: #16306f; }
+.jspsych-btn:focus-visible, input:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+.jspsych-btn:disabled { opacity: .45; cursor: default; }
+#jspsych-html-button-response-btngroup { display: flex; flex-wrap: wrap; gap: 0; }
+.choix #jspsych-html-button-response-btngroup { flex-direction: column; align-items: stretch; max-width: 22rem; }
+/* Choix de version : la version complète est l'action principale (encre pleine) ;
+   la courte est un lien discret en dessous. */
+.choix .jspsych-btn { text-align: left; padding: 16px 20px; }
+.choix .jspsych-btn small { display: block; font-weight: 400; font-size: 15px; color: #dfe6f7; margin-top: 4px; }
+.choix .jspsych-btn[data-choice="1"] { background: transparent; border-color: transparent; color: var(--gris);
+  font-weight: 400; font-size: 15px; padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px; }
+.choix .jspsych-btn[data-choice="1"]:hover { color: var(--encre); background: transparent; }
+
+/* ---------- Essai de vérification ---------- */
+.fixation { font-size: 44px; color: var(--graphite); font-weight: 400; }
+.mot { font-size: clamp(40px, 11vw, 56px); font-weight: 700; color: var(--graphite); margin-bottom: 14px; letter-spacing: 0.01em; }
+.question { font-size: clamp(22px, 5.5vw, 28px); color: var(--graphite); }
+.question b { color: var(--encre); font-weight: 800; }
+.rappel { position: fixed; left: 0; right: 0; bottom: 5vh; display: flex; justify-content: center; gap: 48px;
+  color: var(--gris); font-size: 16px; }
+.touche { display: inline-block; min-width: 1.6em; text-align: center; border: 1.5px solid var(--gris);
+  border-bottom-width: 3px; border-radius: 6px; padding: 1px 6px; margin-right: 6px; color: var(--graphite); font-weight: 700; }
+
+/* Boutons OUI / NON sur téléphone : en bas, un par pouce, même poids visuel (aucun biais de réponse) */
+.mobile-resp #jspsych-html-button-response-btngroup {
+  position: fixed; bottom: 5vh; left: 0; right: 0; justify-content: space-between; padding: 0 5vw;
+}
+.mobile-resp .jspsych-btn { width: 42vw; margin: 0; padding: 24px 0; font-size: 22px; background: #fff; color: var(--encre); }
+.mobile-resp .jspsych-btn:active { background: var(--encre); color: #fff; }
+
+.retour { font-size: 30px; font-weight: 800; }
+.retour.ok { color: var(--vert); }
+.retour.err, .retour.lent { color: var(--rouge); }
+
+/* ---------- Échelle de typicalité : l'encre s'intensifie de 1 (périphérie) à 7 (cœur de la catégorie) ---------- */
+.echelle #jspsych-html-button-response-btngroup { justify-content: center; gap: 8px; flex-wrap: nowrap; margin-top: 8px; }
+.echelle .jspsych-btn { width: 44px; height: 52px; padding: 0; margin: 0; border-radius: 10px; font-size: 20px; border-color: var(--encre); }
+.echelle .jspsych-btn[data-choice="0"] { background: #fff; color: var(--encre); }
+.echelle .jspsych-btn[data-choice="1"] { background: #e3e9f6; color: var(--encre); }
+.echelle .jspsych-btn[data-choice="2"] { background: #c4d0ec; color: var(--encre); }
+.echelle .jspsych-btn[data-choice="3"] { background: #96aada; color: var(--encre); }
+.echelle .jspsych-btn[data-choice="4"] { background: #6a83c3; color: #fff; }
+.echelle .jspsych-btn[data-choice="5"] { background: #3c5aa6; color: #fff; }
+.echelle .jspsych-btn[data-choice="6"] { background: var(--encre); color: #fff; }
+.echelle .jspsych-btn:hover { filter: brightness(0.92); }
+.bornes { display: flex; justify-content: space-between; max-width: 380px; margin: 10px auto 0; color: var(--gris); font-size: 15px; }
+.echelle .mot { margin: 10px 0 6px; }
+
+/* ---------- Questionnaires (profil, TIPI) ---------- */
+.jspsych-survey-multi-choice-question, .jspsych-survey-likert-statement { font-weight: 700; margin-top: 18px; }
+.jspsych-survey-multi-choice-text { font-weight: 700; margin-bottom: 6px; }
+.jspsych-survey-multi-choice-option { padding: 4px 0; }
+input[type="radio"] { accent-color: var(--encre); width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
+.jspsych-survey-likert-statement { margin: 22px 0 4px; font-weight: 700; text-align: left; }
+.jspsych-survey-likert-opts { margin: 0; padding: 0; }
+.jspsych-survey-likert-opts li { font-size: 13px; color: var(--gris); }
+.jspsych-survey-likert-opts::before { border-top-color: var(--ligne-forte); }
+.likert-bornes { display: flex; justify-content: space-between; color: var(--gris); font-size: 14px; }
+
+/* Barre de progression : fine, à l'encre */
+#jspsych-progressbar-container { background: transparent; border: 0; height: 22px; padding: 6px 14px 0; font-family: var(--f); font-size: 0; }
+#jspsych-progressbar-outer { background: var(--ligne); border: 0; height: 4px; border-radius: 2px; }
+#jspsych-progressbar-inner { background: var(--encre); height: 4px; border-radius: 2px; }
+
+@media (max-width: 420px) {
   .jspsych-survey-likert-opts label { font-size: 0; }
+  .echelle .jspsych-btn { width: 38px; height: 48px; font-size: 18px; }
+  .echelle #jspsych-html-button-response-btngroup { gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Ordinateur : une vraie mise en page de page, pas un écran de téléphone étiré ----------
+   Écrans de lecture en deux colonnes : la question en grand à gauche (ce qu'on retient),
+   le texte et l'action à droite (ce qu'on lit). Les essais chronométrés restent centrés. */
+@media (min-width: 900px) {
+  .jspsych-content:not(.uni) {
+    max-width: 1040px; width: calc(100vw - 14vw); padding: 0 4vw 0 calc(6vw + 4vw);
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 72px; align-items: start;
+  }
+  .jspsych-content:not(.uni) #jspsych-html-button-response-stimulus,
+  .jspsych-content:not(.uni) #jspsych-survey-multi-choice-preamble,
+  .jspsych-content:not(.uni) #jspsych-survey-likert-preamble { display: contents; }
+  /* :where() = spécificité nulle, pour que la règle du titre (colonne 1) l'emporte */
+  :where(.jspsych-content:not(.uni) > *, #jspsych-html-button-response-stimulus > *, .jspsych-content form) { grid-column: 2; }
+  .jspsych-content:not(.uni) .titre { grid-column: 1; grid-row: 1 / span 20; font-size: clamp(40px, 4.4vw, 60px);
+    position: sticky; top: 15vh; margin: 0; }
+  .jspsych-content:not(.uni) #jspsych-survey-multi-choice-form,
+  .jspsych-content:not(.uni) #jspsych-survey-likert-form { grid-row: 1 / span 20; }
+  .jspsych-content:not(.uni) #jspsych-html-button-response-btngroup { margin-top: 8px; }
+  .jspsych-content-wrapper { align-items: center; }
+  .echelle .jspsych-btn { width: 56px; height: 60px; font-size: 22px; }
+  .echelle #jspsych-html-button-response-btngroup { gap: 12px; }
+  .bornes { max-width: 470px; }
+}
+.choix .jspsych-btn { white-space: normal; }
+@media (min-width: 900px) {
+  .jspsych-content:not(.uni) #jspsych-html-button-response-btngroup { justify-content: flex-start; }
+  .jspsych-content:not(.uni) .jspsych-btn[type="submit"] { justify-self: start; }
 }
