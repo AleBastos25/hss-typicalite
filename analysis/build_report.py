@@ -36,7 +36,7 @@ def cells(sim: bool) -> list:
              "trials, ratings, profiles = H['trials'], H['ratings'], H['profiles']"),
         md("## 4. Résultats\n\n### 4.1 Participants et exclusions\n\nCritères pré-enregistrés : exactitude < 80 % ou > 20 % d'essais sans réponse → participant exclu. "
            "Essais exclus de l'analyse des TR : erreurs, absence de réponse (> 2,5 s), TR < 200 ms."),
-        code("per, kept = exclusions(trials)\nprint(f\"{len(per)} participants, {per.exclu.sum()} exclu(s) ; versions : {per.version.value_counts().to_dict()} ; appareils : {per.appareil.value_counts().to_dict()}\")\n"
+        code("per, kept = exclusions(trials)\nprint(f\"{len(per)} participants, {per.exclu.sum()} exclu(s) ; versions : {per.version.value_counts().to_dict()} ; appareils : {per.appareil.value_counts().to_dict()} ; langues : {per.langue.value_counts().to_dict()}\")\n"
              "per"),
         code("valid = per.index[~per.exclu]\nratings_v = ratings[ratings.participant.isin(valid)]\n"
              "typ = loo_typicality(ratings_v)\n"
@@ -72,6 +72,8 @@ def cells(sim: bool) -> list:
              "ax.set_yticks([]); ax.set_xlabel('pente de log(TR) par point de typicalité'); plt.tight_layout(); plt.show()\n"
              "print(f\"pente moyenne = {res_h1['moyenne']:.3f} (≈ {100*(np.exp(res_h1['moyenne'])-1):.1f} % de TR par point de typicalité)\")\n"
              "pd.Series(res_h1)"),
+        md("Les pentes par langue de passation (descriptif : les groupes sont petits)."),
+        code("slopes.merge(per[['langue']], left_on='participant', right_index=True).groupby('langue').pente.agg(['count', 'mean', 'std'])"),
         md("Complément : modèle mixte (ordonnée aléatoire par participant) et analyse secondaire avec la note du participant lui-même."),
         code("mm = smf.mixedlm('log_rt ~ typ_loo * cat_type', yes.dropna(subset=['typ_loo']), groups='participant').fit()\n"
              "print(mm.summary().tables[1])\n"

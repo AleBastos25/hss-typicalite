@@ -24,11 +24,13 @@ prédisent un comportement qu'ils ne produisent pas eux-mêmes : le **temps** de
 
 ## 3. Méthode
 
-**Participants.** Volontaires francophones (élèves de l'X et entourage), recrutés par messagerie, passation en ligne
-sur ordinateur ou téléphone. Anonymat : code aléatoire, profil en tranches, aucun nom ni e-mail.
+**Participants.** Volontaires (élèves de l'X et entourage), recrutés par messagerie, passation en ligne
+sur ordinateur ou téléphone, **en français ou en anglais** au choix (beaucoup d'élèves de l'X ne sont pas francophones natifs).
+Anonymat : code aléatoire, profil en tranches, aucun nom ni e-mail.
 
-**Stimuli.** 6 catégories × 12 membres choisis pour couvrir le gradient typique → atypique, en évitant les exemples
-de manuel (`stimuli/items_source.csv`). Pour chaque catégorie, 12 leurres : 6 **liés** (catégorie voisine : *carotte → fruit*),
+**Stimuli.** 6 catégories × 12 membres choisis pour couvrir le gradient typique → atypique avec un vocabulaire
+courant, compréhensible par des non-natifs (`stimuli/items_source.csv`). Chaque item existe en français et en anglais
+(même concept : *moineau* / *sparrow*) ; les items ambigus d'une langue à l'autre ont été évités (*pétanque* → *bowling*). Pour chaque catégorie, 12 leurres : 6 **liés** (catégorie voisine : *carotte → fruit*),
 qui rendent la tâche plus sémantique et l'effet plus fort (Gruenenfelder, 2020), et 6 **non liés** (*marteau → oiseau*).
 Fréquence (Lexique 3.83, `freqfilms2`) et longueur sont ajoutées par `stimuli/build_stimuli.py`.
 

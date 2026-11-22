@@ -149,3 +149,5 @@ input[type="radio"] { accent-color: var(--encre); width: 20px; height: 20px; ver
   .jspsych-content:not(.uni) #jspsych-html-button-response-btngroup { justify-content: flex-start; }
   .jspsych-content:not(.uni) .jspsych-btn[type="submit"] { justify-self: start; }
 }
+/* Un bouton par pouce : écartés aux deux bords (prime sur le centrage par défaut de jsPsych) */
+.mobile-resp #jspsych-html-button-response-btngroup { justify-content: space-between !important; width: auto; }

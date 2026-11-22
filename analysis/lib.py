@@ -26,13 +26,15 @@ def load_humans(folder: Path) -> dict[str, pd.DataFrame]:
     trials["correct"] = trials.correct.astype(str).str.lower() == "true"
     trials["timeout"] = trials.timeout.astype(str).str.lower() == "true"
     trials["is_member"] = trials.is_member.astype(int)
-    ratings = d[d.phase == "rating"][["participant", "version", "device", "item_id", "item", "category", "cat_type", "rating"]].copy()
+    if "lang" not in d:
+        d["lang"] = "fr"
+    ratings = d[d.phase == "rating"][["participant", "lang", "version", "device", "item_id", "item", "category", "cat_type", "rating"]].copy()
     ratings["rating"] = pd.to_numeric(ratings.rating)
     prof = []
     for pid, g in d.groupby("participant"):
         p = json.loads(g.loc[g.phase == "profile", "response"].iloc[0])
         t = json.loads(g.loc[g.phase == "tipi", "response"].iloc[0])
-        prof.append({"participant": pid, "version": g.version.iloc[0], "device": g.device.iloc[0], **p,
+        prof.append({"participant": pid, "lang": g.lang.iloc[0], "version": g.version.iloc[0], "device": g.device.iloc[0], **p,
                      **{k: v + 1 for k, v in t.items()}})
     return {"trials": trials, "ratings": ratings, "profiles": pd.DataFrame(prof)}
 
@@ -41,7 +43,7 @@ def exclusions(trials: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Applique les critères pré-enregistrés. Renvoie (tableau par participant, essais retenus pour l'analyse des TR)."""
     per = trials.groupby("participant").agg(n_essais=("correct", "size"), exactitude=("correct", "mean"),
                                             sans_reponse=("timeout", "mean"), version=("version", "first"),
-                                            appareil=("device", "first"))
+                                            appareil=("device", "first"), langue=("lang", "first"))
     per["exclu"] = (per.exactitude < 0.80) | (per.sans_reponse > 0.20)
     keep = trials[~trials.participant.isin(per.index[per.exclu])]
     keep = keep[keep.correct & ~keep.timeout & (keep.rt >= 200)].copy()

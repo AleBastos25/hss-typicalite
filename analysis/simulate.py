@@ -41,7 +41,7 @@ for p in range(14):
         sd = 0.8 if r.cat_type == "naturelle" else 1.3
         rows.append({"phase": "rating", "item_id": r.item_id, "item": r.item, "category": r.category, "cat_type": r.cat_type,
                      "rating": int(np.clip(round(rng.normal(true_typ[r.item_id], sd)), 1, 7))})
-    df = pd.DataFrame(rows).assign(participant=pid, version=version, device=device, session_type="real")
+    df = pd.DataFrame(rows).assign(participant=pid, version=version, device=device, session_type="real", lang="en" if p % 4 == 0 else "fr")
     df.to_csv(OUT / f"{pid}.csv", index=False)
 
 # agents simulés

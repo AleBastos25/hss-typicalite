@@ -46,3 +46,16 @@ Collecte arrêtée le **lundi 7 décembre 2026 à 9 h** (contrainte de calendrie
 ## Écarts au plan
 
 Tout écart sera listé ici et dans le rapport.
+
+### Amendement 1 (6 décembre 2026, avant toute collecte réelle)
+
+Beaucoup de volontaires sont des élèves internationaux de l'X, non francophones natifs. Changements :
+
+- **Choix de la langue** au début : français ou anglais. Les items anglais sont des **traductions des mêmes concepts**
+  (`item_en` dans `stimuli/stimuli.csv`), avec le même identifiant d'item.
+- **Vocabulaire français simplifié** : mots rares remplacés par des mots courants, en gardant le gradient typique → atypique.
+- **Analyse** : la typicalité *leave-one-out* est calculée **par concept**, toutes langues confondues. La langue de
+  passation est rapportée et les pentes H1 sont décrites par langue (descriptif, petits groupes). La fréquence
+  lexicale (Lexique, français) n'est utilisée comme covariable qu'au niveau des concepts (H2).
+- **Agents** : les personas génériques répondent en français ; chaque jumeau répond dans la langue de passation de
+  son participant.
