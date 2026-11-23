@@ -8,9 +8,27 @@ const jsPsych = initJsPsych({ show_progress_bar: true, auto_update_progress_bar:
 let DONE = 0, TOTAL = 1;
 const tick = () => { DONE += 1; jsPsych.progressBar.progress = Math.min(1, DONE / TOTAL); };
 
+// Sauvegarde DataPipe : à chaque pause, à la fin des essais chronométrés et à la fin.
+// Chaque point de sauvegarde écrit un fichier cumulatif <code>_<étape>.csv ; l'analyse garde le plus avancé.
+function saveNode(tag) {
+  return {
+    timeline: [{
+      type: jsPsychPipe,
+      action: "save",
+      experiment_id: DATAPIPE_ID,
+      filename: () => `${SESSION_TYPE === "real" ? "" : SESSION_TYPE + "_"}${PARTICIPANT}_${tag}.csv`,
+      data_string: () => jsPsych.data.get().csv(),
+      wait_message: () => t("saving"),
+      data: { phase: "save", save_tag: tag },
+    }],
+    conditional_function: () => DATAPIPE_ID !== "" && SESSION_TYPE !== "test",
+  };
+}
+
 // ---------- Paramètres ----------
 const FIXATION_MS = 500;
-const DEADLINE_MS = 2500;
+const DEADLINE_MS = 4000;
+const BLOCK_SIZE = { longue: 36, courte: 30 }; // une pause (et une sauvegarde) entre chaque bloc
 const params = new URLSearchParams(window.location.search);
 const SESSION_TYPE = ["pilot", "test"].includes(params.get("mode")) ? params.get("mode") : "real";
 const IS_MOBILE = window.matchMedia("(pointer: coarse)").matches || /Mobi|Android|iPhone/i.test(navigator.userAgent);
@@ -46,7 +64,7 @@ const T = {
       C'est une expérience de sciences cognitives menée dans le cadre d'un cours de l'École polytechnique.</p>
       <ul class="faits">
         <li>10 minutes, ou 5 en version courte.</li>
-        <li>Anonyme : ni nom ni e-mail. Vous pouvez arrêter à tout moment en fermant la page.</li>
+        <li>Anonyme : ni nom ni e-mail. Vous pouvez arrêter à tout moment en fermant la page ; les réponses déjà données sont enregistrées à chaque pause.</li>
         <li>Les réponses anonymes seront publiées sur GitHub et comparées à celles d'agents d'intelligence artificielle qui simulent des participants.</li>
       </ul>
       <p class="discret">Installez-vous au calme, sans interruption. Une question : ${email}</p>`,
@@ -77,9 +95,9 @@ const T = {
     instrPractice: "Six essais d'entraînement d'abord, avec correction.",
     startPractice: "Commencer l'entraînement",
     slow: "Trop lent", correct: "Correct", error: "Erreur",
-    practiceEnd: "<h1 class=\"titre\">Entraînement terminé</h1><p>Désormais, plus de correction : seul un « trop lent » s'affiche si vous dépassez 2,5 secondes.</p>",
+    practiceEnd: "<h1 class=\"titre\">Entraînement terminé</h1><p>Désormais, plus de correction : seul un « trop lent » s'affiche si vous dépassez 4 secondes.</p>",
     redo: "Refaire l'entraînement", start: "Commencer",
-    pause: "<h1 class=\"titre\">Pause</h1><p>Vous êtes à mi-chemin. Reprenez quand vous voulez.</p>", resume: "Reprendre",
+    pause: (b, n) => `<h1 class="titre">Pause</h1><p>Bloc ${b} sur ${n} terminé, vos réponses sont enregistrées. Reprenez quand vous voulez.</p>`, resume: "Reprendre",
     ratingInstr: `<h1 class="titre">Dernière partie : notez chaque exemple</h1>
       <p>Un moineau est un oiseau, une autruche aussi, mais le moineau semble un « meilleur » exemple.
       Notez de 1 (très mauvais exemple) à 7 (excellent exemple). Pas de chrono, pas de bonne réponse : donnez votre impression.</p>`,
@@ -102,7 +120,7 @@ const T = {
       This is a cognitive science experiment run for a course at École polytechnique.</p>
       <ul class="faits">
         <li>10 minutes, or 5 for the short version.</li>
-        <li>Anonymous: no name, no email. You can stop at any time by closing the page.</li>
+        <li>Anonymous: no name, no email. You can stop at any time by closing the page; answers given so far are saved at each break.</li>
         <li>Anonymous answers will be published on GitHub and compared with those of artificial intelligence agents that simulate participants.</li>
       </ul>
       <p class="discret">Find a quiet place with no interruptions. Questions: ${email}</p>`,
@@ -133,9 +151,9 @@ const T = {
     instrPractice: "Six practice trials first, with feedback.",
     startPractice: "Start practice",
     slow: "Too slow", correct: "Correct", error: "Wrong",
-    practiceEnd: "<h1 class=\"titre\">Practice done</h1><p>From now on there is no feedback, except “too slow” if you take more than 2.5 seconds.</p>",
+    practiceEnd: "<h1 class=\"titre\">Practice done</h1><p>From now on there is no feedback, except “too slow” if you take more than 4 seconds.</p>",
     redo: "Practice again", start: "Start",
-    pause: "<h1 class=\"titre\">Break</h1><p>You are halfway through. Continue whenever you like.</p>", resume: "Continue",
+    pause: (b, n) => `<h1 class="titre">Break</h1><p>Block ${b} of ${n} done, your answers are saved. Continue whenever you like.</p>`, resume: "Continue",
     ratingInstr: `<h1 class="titre">Last part: rate each example</h1>
       <p>A sparrow is a bird and so is an ostrich, but the sparrow feels like a “better” example.
       Rate from 1 (very poor example) to 7 (excellent example). No timer, no right answer: give your impression.</p>`,
@@ -294,11 +312,12 @@ const practiceLoop = {
 function mainBlocks(version) {
   const stims = STIMULI.filter((s) => version === "longue" || s.short);
   const shuffled = jsPsych.randomization.shuffle(stims);
-  const nBlocks = version === "longue" ? 2 : 1;
-  const per = Math.ceil(shuffled.length / nBlocks);
+  const per = BLOCK_SIZE[version];
+  const nBlocks = Math.ceil(shuffled.length / per);
   const timeline = [];
   for (let b = 0; b < nBlocks; b++) {
-    if (b > 0) timeline.push({ type: jsPsychHtmlButtonResponse, stimulus: () => t("pause"), choices: () => [t("resume")], data: { phase: "pause" } });
+    if (b > 0) timeline.push(saveNode(`bloc${b}`),
+      { type: jsPsychHtmlButtonResponse, stimulus: () => t("pause")(b, nBlocks), choices: () => [t("resume")], data: { phase: "pause" } });
     for (const s of shuffled.slice(b * per, (b + 1) * per)) timeline.push(...verificationTrial(s, "main"), tooSlow);
   }
   return timeline;
@@ -332,17 +351,6 @@ const ratingsFor = (version) => jsPsych.randomization.shuffle(
 const ratingPhase = { timeline: [byVersion("courte", ratingsFor("courte")), byVersion("longue", ratingsFor("longue"))] };
 
 // ---------- Sauvegarde + fin ----------
-const save = {
-  timeline: [{
-    type: jsPsychPipe,
-    action: "save",
-    experiment_id: DATAPIPE_ID,
-    filename: () => `${SESSION_TYPE === "real" ? "" : SESSION_TYPE + "_"}${PARTICIPANT}_${Date.now()}.csv`,
-    data_string: () => jsPsych.data.get().csv(),
-    wait_message: () => t("saving"),
-  }],
-  conditional_function: () => DATAPIPE_ID !== "" && SESSION_TYPE !== "test",
-};
 
 const debrief = {
   type: jsPsychHtmlButtonResponse,
@@ -356,4 +364,4 @@ const debrief = {
 };
 
 jsPsych.run([tooSmall, languageChoice, consent, versionChoice, profile, tipi, verifInstructions, practiceLoop,
-  mainPhase, ratingInstructions, ratingPhase, save, debrief]);
+  mainPhase, saveNode("essais"), ratingInstructions, ratingPhase, saveNode("final"), debrief]);

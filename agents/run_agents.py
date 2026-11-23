@@ -83,7 +83,14 @@ def generic_personas(n: int = 30, seed: int = 2026) -> pd.DataFrame:
 
 
 def load_human_sessions(folder: Path = ROOT / "data" / "human") -> list[pd.DataFrame]:
-    return [pd.read_csv(f) for f in sorted(folder.glob("*.csv"))]
+    """Un DataFrame par participant (sauvegardes cumulatives : on garde le fichier le plus long)."""
+    best = {}
+    for f in sorted(folder.glob("*.csv")):
+        d = pd.read_csv(f)
+        pid = d.participant.iloc[0]
+        if pid not in best or len(d) > len(best[pid]):
+            best[pid] = d
+    return list(best.values())
 
 
 def twin_personas() -> pd.DataFrame:

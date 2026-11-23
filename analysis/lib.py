@@ -16,9 +16,17 @@ CULTURELLES = ["sport", "plat", "métier"]
 # ------------------------------------------------------------------ humains
 def load_humans(folder: Path) -> dict[str, pd.DataFrame]:
     """Lit tous les CSV jsPsych d'un dossier. Renvoie essais de vérification, notes et profils."""
-    sessions = [pd.read_csv(f) for f in sorted(Path(folder).glob("*.csv"))]
-    if not sessions:
+    files = [pd.read_csv(f) for f in sorted(Path(folder).glob("*.csv"))]
+    if not files:
         raise FileNotFoundError(f"aucun CSV dans {folder}")
+    # Les sauvegardes sont cumulatives (une par pause, puis « essais », puis « final») :
+    # on garde, pour chaque participant, le fichier le plus long.
+    best = {}
+    for f in files:
+        pid = f.participant.iloc[0]
+        if pid not in best or len(f) > len(best[pid]):
+            best[pid] = f
+    sessions = list(best.values())
     d = pd.concat(sessions, ignore_index=True)
     d = d[d.session_type == "real"] if "real" in set(d.session_type) else d
     trials = d[d.phase == "main"].copy()
@@ -31,7 +39,7 @@ def load_humans(folder: Path) -> dict[str, pd.DataFrame]:
     ratings = d[d.phase == "rating"][["participant", "lang", "version", "device", "item_id", "item", "category", "cat_type", "rating"]].copy()
     ratings["rating"] = pd.to_numeric(ratings.rating)
     prof = []
-    for pid, g in d.groupby("participant"):
+    for pid, g in d[d.phase.isin(["profile", "tipi"])].groupby("participant"):
         p = json.loads(g.loc[g.phase == "profile", "response"].iloc[0])
         t = json.loads(g.loc[g.phase == "tipi", "response"].iloc[0])
         prof.append({"participant": pid, "lang": g.lang.iloc[0], "version": g.version.iloc[0], "device": g.device.iloc[0], **p,
