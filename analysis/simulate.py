@@ -54,5 +54,6 @@ for model in ["claude-sonnet-5.5", "claude-haiku-5.5", "mistral-large-4-0"]:
                 sd = 0.4 if cat in ("oiseau", "fruit", "meuble") else 0.8
                 rat = {it: int(np.clip(round(rng.normal(true_typ[i], sd)), 1, 7)) for it, i in zip(g.item, g.item_id)}
                 recs.append({"model": "x/" + model, "persona_id": who, "category": cat, "sample": k, "ratings": rat})
-(OUT / "agents_sim.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in recs), encoding="utf-8")
+for name in ("generiques_A.jsonl", "jumeaux_A.jsonl"):  # mêmes noms que data/agents/raw/
+    (OUT / name).write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in recs), encoding="utf-8")
 print("données simulées écrites dans", OUT)

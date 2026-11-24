@@ -250,9 +250,9 @@ function verificationTrial(stim, phase) {
   };
   const response = IS_MOBILE
     ? { type: jsPsychHtmlButtonResponse, choices: () => [t("no"), t("yes")],
-        on_finish: (d) => scoreTrial(d, d.response === null ? null : (d.response === 1 ? "oui" : "non")), ...common }
+        on_finish: (d) => scoreTrial(d, stim, d.response === null ? null : (d.response === 1 ? "oui" : "non")), ...common }
     : { type: jsPsychHtmlKeyboardResponse, choices: [KEY_YES, KEY_NO],
-        on_finish: (d) => scoreTrial(d, d.response === null ? null : (d.response === KEY_YES ? "oui" : "non")), ...common };
+        on_finish: (d) => scoreTrial(d, stim, d.response === null ? null : (d.response === KEY_YES ? "oui" : "non")), ...common };
   return [
     { type: jsPsychHtmlKeyboardResponse, stimulus: () => '<div class="fixation">+</div>' + keyReminder(), choices: "NO_KEYS",
       trial_duration: FIXATION_MS, css_classes: ["uni"], data: { phase: "fixation" } },
@@ -260,9 +260,8 @@ function verificationTrial(stim, phase) {
   ];
 }
 
-function scoreTrial(d, answer) {
-  const s = STIMULI.find((x) => x.item_id === d.item_id) || PRACTICE.find((x) => x.item_id === d.item_id);
-  d.item_shown = s ? word(s) : null;
+function scoreTrial(d, stim, answer) {
+  d.item_shown = word(stim);
   d.answer = answer;
   d.timeout = answer === null;
   d.correct = answer === null ? false : (answer === "oui") === (d.is_member === 1);

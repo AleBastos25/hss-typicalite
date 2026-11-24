@@ -99,7 +99,6 @@ html, body { margin: 0; background: var(--papier); color: var(--graphite); font-
 .echelle .mot { margin: 10px 0 6px; }
 
 /* ---------- Questionnaires (profil, TIPI) ---------- */
-.jspsych-survey-multi-choice-question, .jspsych-survey-likert-statement { font-weight: 700; margin-top: 18px; }
 .jspsych-survey-multi-choice-text { font-weight: 700; margin-bottom: 6px; }
 .jspsych-survey-multi-choice-option { padding: 4px 0; }
 input[type="radio"] { accent-color: var(--encre); width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
@@ -115,11 +114,9 @@ input[type="radio"] { accent-color: var(--encre); width: 20px; height: 20px; ver
 #jspsych-progressbar-inner { background: var(--encre); height: 4px; border-radius: 2px; }
 
 @media (max-width: 420px) {
-  .jspsych-survey-likert-opts label { font-size: 0; }
   .echelle .jspsych-btn { width: 38px; height: 48px; font-size: 18px; }
   .echelle #jspsych-html-button-response-btngroup { gap: 5px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* ---------- Ordinateur : une vraie mise en page de page, pas un écran de téléphone étiré ----------
    Écrans de lecture en deux colonnes : la question en grand à gauche (ce qu'on retient),
