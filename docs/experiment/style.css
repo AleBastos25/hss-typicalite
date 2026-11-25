@@ -95,7 +95,7 @@ html, body { margin: 0; background: var(--papier); color: var(--graphite); font-
 .echelle .jspsych-btn[data-choice="5"] { background: #3c5aa6; color: #fff; }
 .echelle .jspsych-btn[data-choice="6"] { background: var(--encre); color: #fff; }
 .echelle .jspsych-btn:hover { filter: brightness(0.92); }
-.bornes { display: flex; justify-content: space-between; max-width: 380px; margin: 10px auto 0; color: var(--gris); font-size: 15px; }
+.bornes { display: flex; justify-content: space-between; max-width: 380px; margin: 22px auto 0; color: var(--gris); font-size: 15px; }
 .echelle .mot { margin: 10px 0 6px; }
 
 /* ---------- Questionnaires (profil, TIPI) ---------- */
@@ -148,3 +148,8 @@ input[type="radio"] { accent-color: var(--encre); width: 20px; height: 20px; ver
 }
 /* Un bouton par pouce : écartés aux deux bords (prime sur le centrage par défaut de jsPsych) */
 .mobile-resp #jspsych-html-button-response-btngroup { justify-content: space-between !important; width: auto; }
+/* « Je ne connais pas ce mot » : un lien discret sous l'échelle, pas un 8e degré */
+.echelle #jspsych-html-button-response-btngroup { flex-wrap: wrap; }
+.echelle .jspsych-btn[data-choice="7"] { flex-basis: 100%; width: auto; height: auto; margin-top: 18px;
+  background: transparent; border-color: transparent; color: var(--gris); font-size: 14px; font-weight: 400;
+  text-decoration: underline; text-underline-offset: 3px; }

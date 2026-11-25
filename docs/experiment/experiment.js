@@ -103,7 +103,7 @@ const T = {
       Notez de 1 (très mauvais exemple) à 7 (excellent exemple). Pas de chrono, pas de bonne réponse : donnez votre impression.</p>`,
     ratingStart: "Noter les exemples",
     ratingQ: (cat) => `est-ce un bon exemple ${CAT.fr[cat][1]} ?`,
-    ratingLow: "très mauvais", ratingHigh: "excellent",
+    ratingLow: "très mauvais", ratingHigh: "excellent", unknown: "Je ne connais pas ce mot",
     saving: "<p>Enregistrement des réponses… merci de ne pas fermer la page.</p>",
     debrief: (failed, email, pid) => `<h1 class="titre">Merci !</h1>
       ${failed ? `<p>Vos réponses n'ont pas pu être envoyées (problème de connexion). Écrivez à ${email} en indiquant le code ${pid}.</p>` : "<p>Vos réponses sont enregistrées. Vous pouvez fermer la page.</p>"}
@@ -159,7 +159,7 @@ const T = {
       Rate from 1 (very poor example) to 7 (excellent example). No timer, no right answer: give your impression.</p>`,
     ratingStart: "Rate the examples",
     ratingQ: (cat) => `is it a good example ${CAT.en[cat][1]}?`,
-    ratingLow: "very poor", ratingHigh: "excellent",
+    ratingLow: "very poor", ratingHigh: "excellent", unknown: "I don't know this word",
     saving: "<p>Saving your answers… please do not close this page.</p>",
     debrief: (failed, email, pid) => `<h1 class="titre">Thank you!</h1>
       ${failed ? `<p>Your answers could not be sent (connection problem). Please email ${email} with the code ${pid}.</p>` : "<p>Your answers are saved. You can close this page.</p>"}
@@ -338,11 +338,13 @@ function ratingTrial(s) {
   return {
     type: jsPsychHtmlButtonResponse,
     css_classes: ["uni", "echelle"],
-    stimulus: () => `<div class="mot">${word(s)}</div><div class="question">${t("ratingQ")(s.category)}</div>`,
-    choices: ["1", "2", "3", "4", "5", "6", "7"],
-    prompt: () => `<div class="bornes"><span>${t("ratingLow")}</span><span>${t("ratingHigh")}</span></div>`,
+    // Bornes au-dessus de l'échelle : le lien « je ne connais pas » se place ainsi seul, en dessous.
+    stimulus: () => `<div class="mot">${word(s)}</div><div class="question">${t("ratingQ")(s.category)}</div>
+      <div class="bornes"><span>${t("ratingLow")}</span><span>${t("ratingHigh")}</span></div>`,
+    choices: () => ["1", "2", "3", "4", "5", "6", "7", t("unknown")],
     data: { phase: "rating", item_id: s.item_id, category: s.category, cat_type: s.cat_type, item: s.item },
-    on_finish: (d) => { d.item_shown = word(s); d.rating = d.response === null ? null : d.response + 1; tick(); },
+    // Choix 7 = « je ne connais pas ce mot » : pas de note, et l'item sort de l'analyse des TR de cette personne.
+    on_finish: (d) => { d.item_shown = word(s); d.unknown = d.response === 7; d.rating = d.unknown ? null : d.response + 1; tick(); },
   };
 }
 const ratingsFor = (version) => jsPsych.randomization.shuffle(
