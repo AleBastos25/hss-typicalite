@@ -36,7 +36,14 @@ def load_humans(folder: Path) -> dict[str, pd.DataFrame]:
     trials["is_member"] = trials.is_member.astype(int)
     if "lang" not in d:
         d["lang"] = "fr"
-    ratings = d[d.phase == "rating"][["participant", "lang", "version", "device", "item_id", "item", "category", "cat_type", "rating"]].copy()
+    if "unknown" not in d:
+        d["unknown"] = False
+    rated = d[d.phase == "rating"].copy()
+    rated["unknown"] = rated.unknown.astype(str).str.lower() == "true"
+    # Mots marqués « je ne connais pas » : retirés des notes ET des TR de cette personne.
+    unknown = set(zip(rated.participant[rated.unknown], rated.item_id[rated.unknown]))
+    trials = trials[[(p, i) not in unknown for p, i in zip(trials.participant, trials.item_id)]]
+    ratings = rated[~rated.unknown][["participant", "lang", "version", "device", "item_id", "item", "category", "cat_type", "rating"]].copy()
     ratings["rating"] = pd.to_numeric(ratings.rating)
     prof = []
     for pid, g in d[d.phase.isin(["profile", "tipi"])].groupby("participant"):
@@ -44,7 +51,8 @@ def load_humans(folder: Path) -> dict[str, pd.DataFrame]:
         t = json.loads(g.loc[g.phase == "tipi", "response"].iloc[0])
         prof.append({"participant": pid, "lang": g.lang.iloc[0], "version": g.version.iloc[0], "device": g.device.iloc[0], **p,
                      **{k: v + 1 for k, v in t.items()}})
-    return {"trials": trials, "ratings": ratings, "profiles": pd.DataFrame(prof)}
+    unk = rated.groupby(["participant", "lang"]).unknown.sum().rename("mots_inconnus").reset_index()
+    return {"trials": trials, "ratings": ratings, "profiles": pd.DataFrame(prof), "unknown": unk}
 
 
 def exclusions(trials: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:

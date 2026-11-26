@@ -11,11 +11,13 @@ Usage :
   uv run python agents/run_agents.py run --who generiques --k 5
   uv run python agents/run_agents.py run --who jumeaux --k 5
   uv run python agents/run_agents.py run --who generiques --k 2 --variant B --models anthropic/claude-sonnet-5.5 --limit 10
+  uv run python agents/run_agents.py verify --k 3        # H6 : P(oui) Mistral + jetons de raisonnement Haiku
 Nécessite OPENROUTER_API_KEY dans .env (jamais commité).
 """
 
 import argparse
 import json
+import math
 import os
 import random
 import re
@@ -181,13 +183,12 @@ def parse_ratings(text: str, items: list[str]) -> dict | None:
 
 
 # ---------------------------------------------------------------- appel API
-def call_openrouter(model: str, messages: list[dict], key: str, retries: int = 4) -> dict:
+def call_openrouter(model: str, messages: list[dict], key: str, retries: int = 4, **extra) -> dict:
+    body = {"model": model, "messages": messages, "temperature": TEMPERATURE, "max_tokens": 600, "usage": {"include": True}, **extra}
     for attempt in range(retries):
         try:
             r = requests.post("https://openrouter.ai/api/v1/chat/completions", timeout=120,
-                              headers={"Authorization": f"Bearer {key}", "X-Title": "hss-typicalite"},
-                              json={"model": model, "messages": messages, "temperature": TEMPERATURE,
-                                    "max_tokens": 600, "usage": {"include": True}})
+                              headers={"Authorization": f"Bearer {key}", "X-Title": "hss-typicalite"}, json=body)
             if r.status_code == 200:
                 return r.json()
             if r.status_code in (402, 401):
@@ -261,6 +262,58 @@ def run(args: argparse.Namespace) -> None:
     print(f"terminé : {ok}/{len(jobs)} réponses valides, coût ≈ ${cost[0]:.3f}")
 
 
+# ---------------------------------------------------------------- H6 : vérification par les LLM
+# Analogue de la vitesse humaine : (1) Mistral, probabilité du jeton « oui » (logprobs) ;
+# (2) Claude Haiku avec raisonnement, nombre de jetons de raisonnement avant de répondre. Pas de persona.
+VERIFY_MODELS = {"mistralai/mistral-large-4-0": "logprobs", "anthropic/claude-haiku-5.5": "reasoning"}
+CAT_UN = {"oiseau": "un oiseau", "fruit": "un fruit", "meuble": "un meuble", "sport": "un sport", "plat": "un plat", "métier": "un métier"}
+
+
+def p_oui(top: list[dict]) -> float | None:
+    """P(oui) / (P(oui) + P(non)) à partir des top_logprobs du premier jeton."""
+    po = sum(math.exp(t["logprob"]) for t in top if t["token"].strip().lower().startswith("oui"))
+    pn = sum(math.exp(t["logprob"]) for t in top if t["token"].strip().lower().startswith("non"))
+    return po / (po + pn) if po + pn > 0 else None
+
+
+def verify(args: argparse.Namespace) -> None:
+    load_dotenv(ROOT / ".env")
+    key = os.environ.get("OPENROUTER_API_KEY") or sys.exit("OPENROUTER_API_KEY manquante dans .env")
+    stim = pd.read_csv(ROOT / "stimuli" / "stimuli.csv")
+    raw = OUT / "raw" / "verification.jsonl"
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    done = {(r["model"], r["item_id"], r["sample"]) for r in map(json.loads, raw.read_text(encoding="utf-8").splitlines())} if raw.exists() else set()
+    jobs = [(m, it, k) for m, mode in VERIFY_MODELS.items() for it in stim.itertuples()
+            for k in range(1 if mode == "logprobs" else args.k) if (m, it.item_id, k) not in done]
+    print(f"{len(jobs)} appels à faire")
+    lock = threading.Lock()
+
+    def one(job):
+        model, it, k = job
+        messages = [{"role": "system", "content": "Réponds uniquement par « oui » ou par « non »."},
+                    {"role": "user", "content": f"« {it.item} » : est-ce {CAT_UN[it.category]} ?"}]
+        if VERIFY_MODELS[model] == "logprobs":
+            resp = call_openrouter(model, messages, key, max_tokens=2, temperature=0, logprobs=True, top_logprobs=10)
+            lp = (resp["choices"][0].get("logprobs") or {}).get("content") or [{}]
+            extra = {"p_oui": p_oui(lp[0].get("top_logprobs", []))}
+        else:
+            resp = call_openrouter(model, messages, key, max_tokens=2000, reasoning={"effort": "medium"})
+            details = (resp.get("usage") or {}).get("completion_tokens_details") or {}
+            extra = {"reasoning_tokens": details.get("reasoning_tokens")}
+        text = (resp["choices"][0]["message"].get("content") or "").strip().lower()
+        rec = {"model": model, "item_id": it.item_id, "item": it.item, "sample": k, "messages": messages, "response": text,
+               "answer": "oui" if text.startswith("oui") else "non" if text.startswith("non") else None, **extra,
+               "usage": resp.get("usage"), "timestamp": datetime.now(timezone.utc).isoformat()}
+        with lock, raw.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    with ThreadPoolExecutor(args.workers) as ex:
+        for fut in as_completed([ex.submit(one, j) for j in jobs]):
+            if fut.exception():
+                print("erreur :", fut.exception())
+    print("terminé :", raw)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -273,6 +326,9 @@ def main() -> None:
     r.add_argument("--models", nargs="+", default=MODELS)
     r.add_argument("--limit", type=int, default=0)
     r.add_argument("--workers", type=int, default=8)
+    v = sub.add_parser("verify")
+    v.add_argument("--k", type=int, default=3)
+    v.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if a.cmd == "personas":
@@ -282,9 +338,16 @@ def main() -> None:
         t = twin_personas()
         t.to_csv(OUT / "personas_jumeaux.csv", index=False)
         print(f"{len(t)} jumeaux écrits")
+    elif a.cmd == "verify":
+        verify(a)
     else:
         run(a)
 
 
 if __name__ == "__main__":
     main()
+
+
+# Vérification minimale du parseur de logprobs : uv run python -c "import agents.run_agents"
+assert abs(p_oui([{"token": "oui", "logprob": math.log(0.6)}, {"token": " non", "logprob": math.log(0.2)}]) - 0.75) < 1e-9
+assert parse_ratings('```json\n{"Chaise": 6, "pouf": 2}\n```', ["chaise", "pouf"]) == {"chaise": 6, "pouf": 2}

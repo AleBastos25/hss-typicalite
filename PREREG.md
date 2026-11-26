@@ -59,3 +59,13 @@ Beaucoup de volontaires sont des élèves internationaux de l'X, non francophone
   lexicale (Lexique, français) n'est utilisée comme covariable qu'au niveau des concepts (H2).
 - **Agents** : les personas génériques répondent en français ; chaque jumeau répond dans la langue de passation de
   son participant.
+
+### Amendement 2 (6 décembre 2026, avant toute collecte réelle)
+
+Après un essai par l'auteur :
+
+- **Délai de réponse porté à 4 s** (2,5 s produisait trop d'absences de réponse, surtout en langue seconde et sur téléphone). Le critère d'exclusion (> 20 % sans réponse) est inchangé.
+- **Pauses** tous les 36 essais (version complète) ou 30 (version courte), avec **sauvegarde** cumulative à chaque pause ; l'analyse retient, pour chaque participant, la sauvegarde la plus complète.
+- **« Je ne connais pas ce mot »** ajouté à l'échelle de typicalité : l'item est retiré des notes **et** des TR de cette personne. Le nombre de mots inconnus est rapporté par langue.
+- **H6 (exploratoire).** Les LLM font la même tâche de vérification, sans persona : P(« oui ») de `mistral-large-4-0` (logprobs, température 0) et nombre de jetons de raisonnement de `claude-haiku-5.5` (3 échantillons). Corrélation de Spearman avec le TR humain moyen par item (membres).
+- Note : `claude-*-5.5` via OpenRouter n'accepte pas le paramètre `temperature` ; ces modèles utilisent l'échantillonnage par défaut.
