@@ -63,7 +63,7 @@ def main() -> None:
     print(f"{len(items)} items ({items.short.sum()} dans la version courte)")
     print("Sans fréquence Lexique :", missing or "aucun")
 
-    js_items = items[["item_id", "category", "cat_type", "item", "item_en", "is_member", "foil_type", "short"]].fillna("")
+    js_items = items[["item_id", "category", "cat_type", "item", "item_en", "item_pt", "is_member", "foil_type", "short"]].fillna("")
     out = ROOT / "docs" / "experiment" / "stimuli.js"
     out.write_text(
         "// Généré par stimuli/build_stimuli.py — ne pas modifier à la main.\n"

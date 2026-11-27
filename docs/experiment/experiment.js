@@ -8,20 +8,24 @@ const jsPsych = initJsPsych({ show_progress_bar: true, auto_update_progress_bar:
 let DONE = 0, TOTAL = 1;
 const tick = () => { DONE += 1; jsPsych.progressBar.progress = Math.min(1, DONE / TOTAL); };
 
-// Sauvegarde DataPipe : à chaque pause, à la fin des essais chronométrés et à la fin.
-// Chaque point de sauvegarde écrit un fichier cumulatif <code>_<étape>.csv ; l'analyse garde le plus avancé.
+// Sauvegarde : à chaque pause, à la fin des essais chronométrés et à la fin. Chaque point de sauvegarde envoie
+// un fichier cumulatif <code>_<étape>.csv vers le script Google (collecte/apps_script.gs) ; l'analyse garde le plus avancé.
 function saveNode(tag) {
   return {
     timeline: [{
-      type: jsPsychPipe,
-      action: "save",
-      experiment_id: DATAPIPE_ID,
-      filename: () => `${SESSION_TYPE === "real" ? "" : SESSION_TYPE + "_"}${PARTICIPANT}_${tag}.csv`,
-      data_string: () => jsPsych.data.get().csv(),
-      wait_message: () => t("saving"),
+      type: jsPsychCallFunction,
+      async: true,
+      func: (done) => {
+        const filename = `${SESSION_TYPE === "real" ? "" : SESSION_TYPE + "_"}${PARTICIPANT}_${tag}.csv`;
+        // text/plain évite la requête CORS préalable, que Apps Script ne gère pas.
+        fetch(SAVE_URL, { method: "POST", headers: { "Content-Type": "text/plain" },
+                          body: JSON.stringify({ filename, data: jsPsych.data.get().csv() }) })
+          .then((r) => r.json()).then((r) => done({ success: r.ok === true }))
+          .catch(() => done({ success: false }));
+      },
       data: { phase: "save", save_tag: tag },
     }],
-    conditional_function: () => DATAPIPE_ID !== "" && SESSION_TYPE !== "test",
+    conditional_function: () => SAVE_URL !== "" && SESSION_TYPE !== "test",
   };
 }
 
@@ -36,7 +40,7 @@ const DEVICE = IS_MOBILE ? "mobile" : "ordinateur";
 const PARTICIPANT = "P-" + Math.random().toString(36).slice(2, 6).toUpperCase();
 const KEY_YES = "y", KEY_NO = "n"; // Y/N = yes/no ; la consigne française le rappelle explicitement
 
-let LANG = "fr";      // "fr" | "en"
+let LANG = "fr";      // "fr" | "en" | "pt"
 let VERSION = null;   // "courte" | "longue"
 
 jsPsych.data.addProperties({ participant: PARTICIPANT, session_type: SESSION_TYPE, device: DEVICE,
@@ -53,6 +57,10 @@ const CAT = {
         meuble: ["a piece of <b>furniture</b>", "of <b>furniture</b>"], sport: ["a <b>sport</b>", "of a <b>sport</b>"],
         plat: ["a <b>dish</b>", "of a <b>dish</b>"], "métier": ["a <b>job</b>", "of a <b>job</b>"],
         "véhicule": ["a <b>vehicle</b>", ""] },
+  pt: { oiseau: ["um <b>pássaro</b>", "de <b>pássaro</b>"], fruit: ["uma <b>fruta</b>", "de <b>fruta</b>"],
+        meuble: ["um <b>móvel</b>", "de <b>móvel</b>"], sport: ["um <b>esporte</b>", "de <b>esporte</b>"],
+        plat: ["um <b>prato</b>", "de <b>prato</b>"], "métier": ["uma <b>profissão</b>", "de <b>profissão</b>"],
+        "véhicule": ["um <b>veículo</b>", ""] },
 };
 
 const T = {
@@ -74,7 +82,7 @@ const T = {
     versionShort: "Plutôt 5 minutes",
     profileTitle: "<h1 class=\"titre\">Qui êtes-vous ?</h1><p class=\"discret\">Quatre questions, en tranches larges, pour comparer les réponses entre profils.</p>",
     profileQ: [["Âge", ["18–20 ans", "21–23 ans", "24 ans ou plus"]],
-               ["Langue maternelle", ["Français", "Anglais", "Autre"]],
+               ["Langue maternelle", ["Français", "Anglais", "Portugais", "Autre"]],
                ["Pays où vous avez grandi", ["France", "Autre pays francophone", "Autre pays"]],
                ["Domaine d'études principal", ["Mathématiques", "Physique", "Informatique", "Chimie / biologie", "Économie", "Autre"]]],
     next: "Continuer",
@@ -130,7 +138,7 @@ const T = {
     versionShort: "Just 5 minutes",
     profileTitle: "<h1 class=\"titre\">About you</h1><p class=\"discret\">Four questions, in broad ranges, to compare answers across profiles.</p>",
     profileQ: [["Age", ["18–20", "21–23", "24 or older"]],
-               ["Native language", ["French", "English", "Other"]],
+               ["Native language", ["French", "English", "Portuguese", "Other"]],
                ["Country where you grew up", ["France", "Another French-speaking country", "Another country"]],
                ["Main field of study", ["Mathematics", "Physics", "Computer science", "Chemistry / biology", "Economics", "Other"]]],
     next: "Continue",
@@ -168,19 +176,75 @@ const T = {
       “think” about categories the way we do.</p>
       <p class="discret">Your anonymous code: ${pid}. Feel free to share the link.</p>`,
   },
+  pt: {
+    tooSmall: "Esta tela tem menos de 320 px de largura: as palavras não apareceriam direito. Abra o link num celular maior ou num computador.",
+    consent: (email) => `
+      <h1 class="titre">Um pardal é <span class="cat-encre">um pássaro</span>?</h1>
+      <p>Você vai responder a perguntas como essa o mais rápido possível e depois dar nota a alguns exemplos.
+      É um experimento de ciências cognitivas feito para uma disciplina da École polytechnique.</p>
+      <ul class="faits">
+        <li>10 minutos, ou 5 na versão curta.</li>
+        <li>Anônimo: sem nome nem e-mail. Você pode parar a qualquer momento fechando a página; o que já respondeu é salvo a cada pausa.</li>
+        <li>As respostas anônimas serão publicadas no GitHub e comparadas com as de agentes de inteligência artificial que simulam participantes.</li>
+      </ul>
+      <p class="discret">Fique num lugar tranquilo, sem interrupções. Dúvidas: ${email}</p>`,
+    accept: "Aceito e começo",
+    versionTitle: "Quanto tempo você tem?",
+    versionFull: "Faço o experimento completo<small>10 minutos, o dobro de palavras: suas respostas pesam mais nos resultados</small>",
+    versionShort: "Só 5 minutos",
+    profileTitle: "<h1 class=\"titre\">Sobre você</h1><p class=\"discret\">Quatro perguntas, em faixas largas, para comparar respostas entre perfis.</p>",
+    profileQ: [["Idade", ["18–20", "21–23", "24 ou mais"]],
+               ["Língua materna", ["Francês", "Inglês", "Português", "Outra"]],
+               ["País onde cresceu", ["França", "Outro país francófono", "Outro país"]],
+               ["Área de estudo principal", ["Matemática", "Física", "Computação", "Química / biologia", "Economia", "Outra"]]],
+    next: "Continuar",
+    tipiTitle: `<h1 class="titre">Eu me vejo como alguém…</h1>
+      <div class="likert-bornes"><span>1: discordo totalmente</span><span>7: concordo totalmente</span></div>`,
+    tipi: ["extrovertido(a), entusiasmado(a)", "crítico(a), briguento(a)", "confiável, autodisciplinado(a)",
+           "ansioso(a), facilmente chateado(a)", "aberto(a) a novas experiências, complexo(a)", "reservado(a), quieto(a)",
+           "simpático(a), caloroso(a)", "desorganizado(a), descuidado(a)", "calmo(a), emocionalmente estável",
+           "convencional, pouco criativo(a)"],
+    question: (cat) => `é ${CAT.pt[cat][0]}?`,
+    yes: "Sim", no: "Não", yesKey: "sim", noKey: "não",
+    help: IS_MOBILE
+      ? "<p>Toque <b>Sim</b> com o polegar direito, <b>Não</b> com o esquerdo. Os dois botões ficam embaixo da tela.</p>"
+      : "<p>Aperte <span class=\"touche\">Y</span> para sim (<i>yes</i>), <span class=\"touche\">N</span> para não. Deixe um dedo em cada tecla.</p>",
+    instrTitle: "Sim ou não, o mais rápido possível",
+    instrExample: "pardal",
+    instrBody: "Responda sim se a palavra faz parte da categoria, não caso contrário. Seja rápido, mas tente não errar.",
+    instrPractice: "Primeiro, seis ensaios de treino, com correção.",
+    startPractice: "Começar o treino",
+    slow: "Lento demais", correct: "Certo", error: "Errado",
+    practiceEnd: "<h1 class=\"titre\">Treino concluído</h1><p>A partir de agora não há correção, só um “lento demais” se você passar de 4 segundos.</p>",
+    redo: "Refazer o treino", start: "Começar",
+    pause: (b, n) => `<h1 class="titre">Pausa</h1><p>Bloco ${b} de ${n} concluído, suas respostas estão salvas. Continue quando quiser.</p>`, resume: "Continuar",
+    ratingInstr: `<h1 class="titre">Última parte: dê nota a cada exemplo</h1>
+      <p>Um pardal é um pássaro, um avestruz também, mas o pardal parece um exemplo “melhor”.
+      Dê nota de 1 (péssimo exemplo) a 7 (excelente exemplo). Sem cronômetro, sem resposta certa: dê sua impressão.</p>`,
+    ratingStart: "Dar notas",
+    ratingQ: (cat) => `é um bom exemplo ${CAT.pt[cat][1]}?`,
+    ratingLow: "péssimo", ratingHigh: "excelente", unknown: "Não conheço esta palavra",
+    saving: "<p>Salvando suas respostas… não feche a página.</p>",
+    debrief: (failed, email, pid) => `<h1 class="titre">Obrigado!</h1>
+      ${failed ? `<p>Suas respostas não puderam ser enviadas (problema de conexão). Escreva para ${email} com o código ${pid}.</p>` : "<p>Suas respostas estão salvas. Pode fechar a página.</p>"}
+      <p>O que medimos: reconhecemos mais rápido que um pardal é um pássaro do que um avestruz, porque o pardal está mais perto
+      da ideia que temos de um pássaro (Rosch, 1975). Também fazemos as mesmas perguntas a inteligências artificiais,
+      para ver se elas “pensam” as categorias como nós.</p>
+      <p class="discret">Seu código anônimo: ${pid}. Pode compartilhar o link à vontade.</p>`,
+  },
 };
 const t = (k) => T[LANG][k];
-const word = (s) => (LANG === "en" ? s.item_en : s.item);
+const word = (s) => ({ fr: s.item, en: s.item_en, pt: s.item_pt })[LANG];
 const keyReminder = () => IS_MOBILE ? "" :
   `<div class="rappel"><span><span class="touche">N</span>${t("noKey")}</span><span><span class="touche">Y</span>${t("yesKey")}</span></div>`;
 
 // ---------- Langue ----------
 const languageChoice = {
   type: jsPsychHtmlButtonResponse,
-  stimulus: '<h1 class="titre">Un moineau est-il <span class="cat-encre">un oiseau</span> ?<br><span lang="en">Is a sparrow <span class="cat-encre">a bird</span>?</span></h1>',
-  choices: ["Français", "English"],
+  stimulus: '<h1 class="titre">Un moineau est-il <span class="cat-encre">un oiseau</span> ?</h1>',
+  choices: ["Français", "English", "Português"],
   data: { phase: "language" },
-  on_finish: (d) => { LANG = d.response === 1 ? "en" : "fr"; jsPsych.data.addProperties({ lang: LANG }); document.documentElement.lang = LANG; },
+  on_finish: (d) => { LANG = ["fr", "en", "pt"][d.response]; jsPsych.data.addProperties({ lang: LANG }); document.documentElement.lang = LANG; },
 };
 
 // ---------- Écran trop petit ----------
@@ -296,8 +360,9 @@ const verifInstructions = {
 };
 
 const PRACTICE = [
-  ["voiture", "car", 1], ["bateau", "boat", 1], ["trottinette", "scooter", 1], ["fourchette", "fork", 0], ["lion", "lion", 0], ["avion", "plane", 1],
-].map(([item, item_en, m], k) => ({ item_id: `pra_${k}`, category: "véhicule", cat_type: "entrainement", item, item_en, is_member: m, foil_type: m ? "" : "entrainement" }));
+  ["voiture", "car", "carro", 1], ["bateau", "boat", "barco", 1], ["trottinette", "scooter", "patinete", 1],
+  ["fourchette", "fork", "garfo", 0], ["lion", "lion", "leão", 0], ["avion", "plane", "avião", 1],
+].map(([item, item_en, item_pt, m], k) => ({ item_id: `pra_${k}`, category: "véhicule", cat_type: "entrainement", item, item_en, item_pt, is_member: m, foil_type: m ? "" : "entrainement" }));
 
 const practiceLoop = {
   timeline: [
@@ -356,7 +421,7 @@ const ratingPhase = { timeline: [byVersion("courte", ratingsFor("courte")), byVe
 const debrief = {
   type: jsPsychHtmlButtonResponse,
   stimulus: () => {
-    const failed = jsPsych.data.get().filter({ trial_type: "pipe" }).values().some((d) => d.success === false);
+    const failed = jsPsych.data.get().filter({ phase: "save" }).values().some((d) => !(d.value && d.value.success));
     return t("debrief")(failed, CONTACT_EMAIL, PARTICIPANT);
   },
   choices: [],

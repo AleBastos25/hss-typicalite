@@ -6,6 +6,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "moineau",
   "item_en": "sparrow",
+  "item_pt": "pardal",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -16,6 +17,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "pigeon",
   "item_en": "pigeon",
+  "item_pt": "pombo",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -26,6 +28,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "corbeau",
   "item_en": "crow",
+  "item_pt": "corvo",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -36,6 +39,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "aigle",
   "item_en": "eagle",
+  "item_pt": "águia",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -46,6 +50,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "hibou",
   "item_en": "owl",
+  "item_pt": "coruja",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -56,6 +61,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "perroquet",
   "item_en": "parrot",
+  "item_pt": "papagaio",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -66,6 +72,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "mouette",
   "item_en": "seagull",
+  "item_pt": "gaivota",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -76,6 +83,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "cygne",
   "item_en": "swan",
+  "item_pt": "cisne",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -86,6 +94,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "canard",
   "item_en": "duck",
+  "item_pt": "pato",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -96,6 +105,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "poule",
   "item_en": "hen",
+  "item_pt": "galinha",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -106,6 +116,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "dinde",
   "item_en": "turkey",
+  "item_pt": "peru",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -116,6 +127,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "autruche",
   "item_en": "ostrich",
+  "item_pt": "avestruz",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -126,6 +138,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "papillon",
   "item_en": "butterfly",
+  "item_pt": "borboleta",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -136,6 +149,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "abeille",
   "item_en": "bee",
+  "item_pt": "abelha",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -146,6 +160,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "araignée",
   "item_en": "spider",
+  "item_pt": "aranha",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -156,6 +171,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "écureuil",
   "item_en": "squirrel",
+  "item_pt": "esquilo",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -166,6 +182,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "grenouille",
   "item_en": "frog",
+  "item_pt": "sapo",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -176,6 +193,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "souris",
   "item_en": "mouse",
+  "item_pt": "rato",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -186,6 +204,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "marteau",
   "item_en": "hammer",
+  "item_pt": "martelo",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -196,6 +215,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "pantalon",
   "item_en": "trousers",
+  "item_pt": "calça",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -206,6 +226,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "genou",
   "item_en": "knee",
+  "item_pt": "joelho",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -216,6 +237,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "violon",
   "item_en": "violin",
+  "item_pt": "violino",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -226,6 +248,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "camion",
   "item_en": "truck",
+  "item_pt": "caminhão",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -236,6 +259,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "crayon",
   "item_en": "pencil",
+  "item_pt": "lápis",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -246,6 +270,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "pomme",
   "item_en": "apple",
+  "item_pt": "maçã",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -256,6 +281,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "orange",
   "item_en": "orange",
+  "item_pt": "laranja",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -266,6 +292,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "poire",
   "item_en": "pear",
+  "item_pt": "pera",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -276,6 +303,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "pêche",
   "item_en": "peach",
+  "item_pt": "pêssego",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -286,6 +314,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "cerise",
   "item_en": "cherry",
+  "item_pt": "cereja",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -296,6 +325,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "banane",
   "item_en": "banana",
+  "item_pt": "banana",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -306,6 +336,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "fraise",
   "item_en": "strawberry",
+  "item_pt": "morango",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -316,6 +347,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "ananas",
   "item_en": "pineapple",
+  "item_pt": "abacaxi",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -326,6 +358,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "kiwi",
   "item_en": "kiwi",
+  "item_pt": "kiwi",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -336,6 +369,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "citron",
   "item_en": "lemon",
+  "item_pt": "limão",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -346,6 +380,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "noix de coco",
   "item_en": "coconut",
+  "item_pt": "coco",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -356,6 +391,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "olive",
   "item_en": "olive",
+  "item_pt": "azeitona",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -366,6 +402,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "carotte",
   "item_en": "carrot",
+  "item_pt": "cenoura",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -376,6 +413,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "pomme de terre",
   "item_en": "potato",
+  "item_pt": "batata",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -386,6 +424,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "chou",
   "item_en": "cabbage",
+  "item_pt": "repolho",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -396,6 +435,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "oignon",
   "item_en": "onion",
+  "item_pt": "cebola",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -406,6 +446,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "brocoli",
   "item_en": "broccoli",
+  "item_pt": "brócolis",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -416,6 +457,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "ail",
   "item_en": "garlic",
+  "item_pt": "alho",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -426,6 +468,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "chemise",
   "item_en": "shirt",
+  "item_pt": "camisa",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -436,6 +479,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "coude",
   "item_en": "elbow",
+  "item_pt": "cotovelo",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -446,6 +490,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "trompette",
   "item_en": "trumpet",
+  "item_pt": "trompete",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -456,6 +501,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "nuage",
   "item_en": "cloud",
+  "item_pt": "nuvem",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -466,6 +512,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "ciseaux",
   "item_en": "scissors",
+  "item_pt": "tesoura",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -476,6 +523,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "bouteille",
   "item_en": "bottle",
+  "item_pt": "garrafa",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -486,6 +534,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "chaise",
   "item_en": "chair",
+  "item_pt": "cadeira",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -496,6 +545,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "table",
   "item_en": "table",
+  "item_pt": "mesa",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -506,6 +556,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "armoire",
   "item_en": "wardrobe",
+  "item_pt": "guarda-roupa",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -516,6 +567,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "canapé",
   "item_en": "sofa",
+  "item_pt": "sofá",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -526,6 +578,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "fauteuil",
   "item_en": "armchair",
+  "item_pt": "poltrona",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -536,6 +589,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "lit",
   "item_en": "bed",
+  "item_pt": "cama",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -546,6 +600,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "bureau",
   "item_en": "desk",
+  "item_pt": "escrivaninha",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -556,6 +611,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "étagère",
   "item_en": "shelf",
+  "item_pt": "prateleira",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -566,6 +622,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "tabouret",
   "item_en": "stool",
+  "item_pt": "banquinho",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -576,6 +633,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "banc",
   "item_en": "bench",
+  "item_pt": "banco",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -586,6 +644,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "berceau",
   "item_en": "cradle",
+  "item_pt": "berço",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -596,6 +655,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "pouf",
   "item_en": "beanbag",
+  "item_pt": "pufe",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -606,6 +666,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "réfrigérateur",
   "item_en": "fridge",
+  "item_pt": "geladeira",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -616,6 +677,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "tapis",
   "item_en": "carpet",
+  "item_pt": "tapete",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -626,6 +688,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "rideau",
   "item_en": "curtain",
+  "item_pt": "cortina",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -636,6 +699,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "lampe",
   "item_en": "lamp",
+  "item_pt": "luminária",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -646,6 +710,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "télévision",
   "item_en": "television",
+  "item_pt": "televisão",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -656,6 +721,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "four",
   "item_en": "oven",
+  "item_pt": "forno",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -666,6 +732,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "épaule",
   "item_en": "shoulder",
+  "item_pt": "ombro",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -676,6 +743,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "tambour",
   "item_en": "drum",
+  "item_pt": "tambor",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -686,6 +754,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "rivière",
   "item_en": "river",
+  "item_pt": "rio",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -696,6 +765,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "montre",
   "item_en": "watch",
+  "item_pt": "relógio",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -706,6 +776,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "savon",
   "item_en": "soap",
+  "item_pt": "sabonete",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -716,6 +787,7 @@ const STIMULI = [
   "cat_type": "naturelle",
   "item": "parapluie",
   "item_en": "umbrella",
+  "item_pt": "guarda-chuva",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -726,6 +798,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "football",
   "item_en": "football",
+  "item_pt": "futebol",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -736,6 +809,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "tennis",
   "item_en": "tennis",
+  "item_pt": "tênis",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -746,6 +820,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "basket",
   "item_en": "basketball",
+  "item_pt": "basquete",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -756,6 +831,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "natation",
   "item_en": "swimming",
+  "item_pt": "natação",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -766,6 +842,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "rugby",
   "item_en": "rugby",
+  "item_pt": "rúgbi",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -776,6 +853,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "ski",
   "item_en": "skiing",
+  "item_pt": "esqui",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -786,6 +864,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "judo",
   "item_en": "judo",
+  "item_pt": "judô",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -796,6 +875,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "cyclisme",
   "item_en": "cycling",
+  "item_pt": "ciclismo",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -806,6 +886,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "golf",
   "item_en": "golf",
+  "item_pt": "golfe",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -816,6 +897,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "escalade",
   "item_en": "climbing",
+  "item_pt": "escalada",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -826,6 +908,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "voile",
   "item_en": "sailing",
+  "item_pt": "vela",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -836,6 +919,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "bowling",
   "item_en": "bowling",
+  "item_pt": "boliche",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -846,6 +930,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "lecture",
   "item_en": "reading",
+  "item_pt": "leitura",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -856,6 +941,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "jardinage",
   "item_en": "gardening",
+  "item_pt": "jardinagem",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -866,6 +952,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "cinéma",
   "item_en": "cinema",
+  "item_pt": "cinema",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -876,6 +963,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "peinture",
   "item_en": "painting",
+  "item_pt": "pintura",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -886,6 +974,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "musique",
   "item_en": "music",
+  "item_pt": "música",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -896,6 +985,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "shopping",
   "item_en": "shopping",
+  "item_pt": "compras",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -906,6 +996,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "chaussette",
   "item_en": "sock",
+  "item_pt": "meia",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -914,8 +1005,9 @@ const STIMULI = [
   "item_id": "spo_19",
   "category": "sport",
   "cat_type": "culturelle",
-  "item": "bougie",
-  "item_en": "candle",
+  "item": "brique",
+  "item_en": "brick",
+  "item_pt": "tijolo",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -926,6 +1018,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "montagne",
   "item_en": "mountain",
+  "item_pt": "montanha",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -936,6 +1029,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "clé",
   "item_en": "key",
+  "item_pt": "chave",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -946,6 +1040,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "valise",
   "item_en": "suitcase",
+  "item_pt": "mala",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -956,6 +1051,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "cuillère",
   "item_en": "spoon",
+  "item_pt": "colher",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -966,6 +1062,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "lasagnes",
   "item_en": "lasagna",
+  "item_pt": "lasanha",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -976,6 +1073,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "couscous",
   "item_en": "couscous",
+  "item_pt": "cuscuz",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -986,6 +1084,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "paella",
   "item_en": "paella",
+  "item_pt": "paella",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -996,6 +1095,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "ratatouille",
   "item_en": "ratatouille",
+  "item_pt": "ratatouille",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -1006,6 +1106,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "pizza",
   "item_en": "pizza",
+  "item_pt": "pizza",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1016,6 +1117,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "quiche",
   "item_en": "quiche",
+  "item_pt": "quiche",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1026,6 +1128,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "omelette",
   "item_en": "omelette",
+  "item_pt": "omelete",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -1036,6 +1139,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "hamburger",
   "item_en": "hamburger",
+  "item_pt": "hambúrguer",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1046,6 +1150,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "sushi",
   "item_en": "sushi",
+  "item_pt": "sushi",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1056,6 +1161,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "soupe",
   "item_en": "soup",
+  "item_pt": "sopa",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -1066,6 +1172,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "salade",
   "item_en": "salad",
+  "item_pt": "salada",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1076,6 +1183,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "sandwich",
   "item_en": "sandwich",
+  "item_pt": "sanduíche",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -1086,6 +1194,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "café",
   "item_en": "coffee",
+  "item_pt": "café",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -1096,6 +1205,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "farine",
   "item_en": "flour",
+  "item_pt": "farinha",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -1106,6 +1216,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "beurre",
   "item_en": "butter",
+  "item_pt": "manteiga",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -1116,6 +1227,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "sel",
   "item_en": "salt",
+  "item_pt": "sal",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -1126,6 +1238,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "sucre",
   "item_en": "sugar",
+  "item_pt": "açúcar",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -1136,6 +1249,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "lait",
   "item_en": "milk",
+  "item_pt": "leite",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -1146,6 +1260,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "brosse",
   "item_en": "brush",
+  "item_pt": "escova",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -1156,6 +1271,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "pluie",
   "item_en": "rain",
+  "item_pt": "chuva",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -1166,6 +1282,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "cahier",
   "item_en": "notebook",
+  "item_pt": "caderno",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -1176,6 +1293,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "voiture",
   "item_en": "car",
+  "item_pt": "carro",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -1186,6 +1304,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "guitare",
   "item_en": "guitar",
+  "item_pt": "violão",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -1196,6 +1315,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "lune",
   "item_en": "moon",
+  "item_pt": "lua",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -1206,6 +1326,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "médecin",
   "item_en": "doctor",
+  "item_pt": "médico",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -1216,6 +1337,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "professeur",
   "item_en": "teacher",
+  "item_pt": "professor",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1226,6 +1348,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "boulanger",
   "item_en": "baker",
+  "item_pt": "padeiro",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1236,6 +1359,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "infirmier",
   "item_en": "nurse",
+  "item_pt": "enfermeiro",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -1246,6 +1370,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "policier",
   "item_en": "police officer",
+  "item_pt": "policial",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1256,6 +1381,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "pompier",
   "item_en": "firefighter",
+  "item_pt": "bombeiro",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1266,6 +1392,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "ingénieur",
   "item_en": "engineer",
+  "item_pt": "engenheiro",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -1276,6 +1403,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "agriculteur",
   "item_en": "farmer",
+  "item_pt": "agricultor",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1286,6 +1414,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "avocat",
   "item_en": "lawyer",
+  "item_pt": "advogado",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1296,6 +1425,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "journaliste",
   "item_en": "journalist",
+  "item_pt": "jornalista",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -1306,6 +1436,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "comptable",
   "item_en": "accountant",
+  "item_pt": "contador",
   "is_member": 1,
   "foil_type": "",
   "short": false
@@ -1316,6 +1447,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "influenceur",
   "item_en": "influencer",
+  "item_pt": "influenciador",
   "is_member": 1,
   "foil_type": "",
   "short": true
@@ -1326,6 +1458,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "retraité",
   "item_en": "retiree",
+  "item_pt": "aposentado",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -1336,6 +1469,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "étudiant",
   "item_en": "student",
+  "item_pt": "estudante",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -1346,6 +1480,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "touriste",
   "item_en": "tourist",
+  "item_pt": "turista",
   "is_member": 0,
   "foil_type": "liee",
   "short": true
@@ -1356,6 +1491,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "enfant",
   "item_en": "child",
+  "item_pt": "criança",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -1366,6 +1502,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "voisin",
   "item_en": "neighbour",
+  "item_pt": "vizinho",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -1376,6 +1513,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "passager",
   "item_en": "passenger",
+  "item_pt": "passageiro",
   "is_member": 0,
   "foil_type": "liee",
   "short": false
@@ -1386,6 +1524,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "pierre",
   "item_en": "stone",
+  "item_pt": "pedra",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -1396,6 +1535,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "écharpe",
   "item_en": "scarf",
+  "item_pt": "cachecol",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -1406,6 +1546,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "piano",
   "item_en": "piano",
+  "item_pt": "piano",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -1416,6 +1557,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "orage",
   "item_en": "storm",
+  "item_pt": "tempestade",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false
@@ -1426,6 +1568,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "enveloppe",
   "item_en": "envelope",
+  "item_pt": "envelope",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": true
@@ -1436,6 +1579,7 @@ const STIMULI = [
   "cat_type": "culturelle",
   "item": "fenêtre",
   "item_en": "window",
+  "item_pt": "janela",
   "is_member": 0,
   "foil_type": "non_liee",
   "short": false

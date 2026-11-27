@@ -69,3 +69,9 @@ Après un essai par l'auteur :
 - **« Je ne connais pas ce mot »** ajouté à l'échelle de typicalité : l'item est retiré des notes **et** des TR de cette personne. Le nombre de mots inconnus est rapporté par langue.
 - **H6 (exploratoire).** Les LLM font la même tâche de vérification, sans persona : P(« oui ») de `mistral-large-4-0` (logprobs, température 0) et nombre de jetons de raisonnement de `claude-haiku-5.5` (3 échantillons). Corrélation de Spearman avec le TR humain moyen par item (membres).
 - Note : `claude-*-5.5` via OpenRouter n'accepte pas le paramètre `temperature` ; ces modèles utilisent l'échantillonnage par défaut.
+
+### Amendement 3 (6 décembre 2026, avant toute collecte réelle)
+
+- Troisième langue de passation : **portugais** (`item_pt`, mêmes concepts). Les jumeaux répondent dans la langue de leur participant.
+- Leurre *bougie* remplacé par *brique* dans les trois langues (en portugais *vela* désigne aussi la voile, membre de la catégorie sport).
+- Stockage des données : script Google Apps Script vers un dossier Drive privé (DataPipe/OSF indisponible).

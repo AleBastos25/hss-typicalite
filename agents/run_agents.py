@@ -103,7 +103,7 @@ def twin_personas() -> pd.DataFrame:
         tipi = json.loads(d.loc[d.phase == "tipi", "response"].iloc[0])
         pays = {"France": "en France", "Autre pays francophone": "dans un pays francophone hors de France", "Autre pays": "dans un pays non francophone"}[prof["pays"]]
         lang = d["lang"].iloc[0] if "lang" in d else "fr"
-        langue = {"Français": "français", "Anglais": "anglais"}.get(prof["langue"], "une autre langue que le français ou l'anglais")
+        langue = {"Français": "français", "Anglais": "anglais", "Portugais": "portugais"}.get(prof["langue"], "autre")
         rows.append({"persona_id": "J-" + d.participant.iloc[0], "type": "jumeau", "lang": lang, "age": prof["age"], "pays": pays, "lieu": "",
                      "langue": langue,
                      "activite": f"étudiant(e) à l'École polytechnique, domaine principal : {prof['domaine'].lower()}",
@@ -115,42 +115,70 @@ def persona_text(p: pd.Series) -> str:
     lieu = f" ({p.lieu})" if isinstance(p.lieu, str) and p.lieu else ""
     tipi = "\n".join(f"- {t} : {int(p[f'tipi_{k + 1}'])}/7" for k, t in enumerate(TIPI_ITEMS))
     return (f"Tu as {p.age}. Tu as grandi {p.pays}{lieu}. Ta langue maternelle est le {p.langue}"
-            if p.langue.startswith(("français", "anglais")) else
-            f"Tu as {p.age}. Tu as grandi {p.pays}{lieu}. Ta langue maternelle est {p.langue}") + \
+            if p.langue in ("français", "anglais", "portugais") else
+            f"Tu as {p.age}. Tu as grandi {p.pays}{lieu}. Ta langue maternelle est {'une autre langue' if p.langue == 'autre' else p.langue}") + \
         f". Activité : {p.activite}.\nQuand on te demande de te décrire (1 = pas du tout d'accord, 7 = tout à fait d'accord), tu réponds :\n{tipi}"
 
 
 # ---------------------------------------------------------------- prompts
-CAT_EN = {"oiseau": "of a bird", "fruit": "of a fruit", "meuble": "of furniture", "sport": "of a sport", "plat": "of a dish", "métier": "of a job"}
-TIPI_EN = ["extraverted, enthusiastic", "critical, quarrelsome", "dependable, self-disciplined", "anxious, easily upset",
-           "open to new experiences, complex", "reserved, quiet", "sympathetic, warm", "disorganized, careless",
-           "calm, emotionally stable", "conventional, uncreative"]
+# Jumeaux des participants passés en anglais ou en portugais : même consigne que l'humain, dans sa langue.
+FOREIGN = {
+    "en": {
+        "cat": {"oiseau": "of a bird", "fruit": "of a fruit", "meuble": "of furniture", "sport": "of a sport", "plat": "of a dish", "métier": "of a job"},
+        "tipi": ["extraverted, enthusiastic", "critical, quarrelsome", "dependable, self-disciplined", "anxious, easily upset",
+                 "open to new experiences, complex", "reserved, quiet", "sympathetic, warm", "disorganized, careless",
+                 "calm, emotionally stable", "conventional, uncreative"],
+        "tr": {"18–20 ans": "18–20", "21–23 ans": "21–23", "24 ans ou plus": "24 or older", "en France": "in France",
+               "dans un pays francophone hors de France": "in a French-speaking country other than France",
+               "dans un pays non francophone": "in a non-French-speaking country", "français": "French", "anglais": "English",
+               "portugais": "Portuguese", "autre": "a language other than French, English or Portuguese"},
+        "fields": {"mathématiques": "mathematics", "physique": "physics", "informatique": "computer science",
+                   "chimie / biologie": "chemistry / biology", "économie": "economics", "autre": "other"},
+        "persona": "You are {age} years old. You grew up {pays}. Your native language is {langue}. Occupation: student at École polytechnique, main field: {field}.\n"
+                   "When asked to describe yourself (1 = disagree strongly, 7 = agree strongly), you answer:\n{tipi}",
+        "system": "You are taking part in a psychology experiment, fully in the shoes of the person described below. "
+                  "Answer as they would spontaneously, not as an expert.\n\n",
+        "user": "For each member of the category below, rate how good an example {cat} it is.\n"
+                "1 = very poor example, 7 = excellent example. There is no right answer: give your impression.\n\n{liste}\n\n"
+                "Answer only with a JSON object {{\"word\": rating}} with an integer from 1 to 7 for each word.",
+    },
+    "pt": {
+        "cat": {"oiseau": "de pássaro", "fruit": "de fruta", "meuble": "de móvel", "sport": "de esporte", "plat": "de prato", "métier": "de profissão"},
+        "tipi": ["extrovertido(a), entusiasmado(a)", "crítico(a), briguento(a)", "confiável, autodisciplinado(a)",
+                 "ansioso(a), facilmente chateado(a)", "aberto(a) a novas experiências, complexo(a)", "reservado(a), quieto(a)",
+                 "simpático(a), caloroso(a)", "desorganizado(a), descuidado(a)", "calmo(a), emocionalmente estável",
+                 "convencional, pouco criativo(a)"],
+        "tr": {"18–20 ans": "18–20", "21–23 ans": "21–23", "24 ans ou plus": "24 ou mais", "en France": "na França",
+               "dans un pays francophone hors de France": "num país francófono fora da França",
+               "dans un pays non francophone": "num país não francófono", "français": "o francês", "anglais": "o inglês",
+               "portugais": "o português", "autre": "outra língua (nem francês, nem inglês, nem português)"},
+        "fields": {"mathématiques": "matemática", "physique": "física", "informatique": "computação",
+                   "chimie / biologie": "química / biologia", "économie": "economia", "autre": "outra"},
+        "persona": "Você tem {age} anos. Cresceu {pays}. Sua língua materna é {langue}. Atividade: estudante da École polytechnique, área principal: {field}.\n"
+                   "Quando te pedem para se descrever (1 = discordo totalmente, 7 = concordo totalmente), você responde:\n{tipi}",
+        "system": "Você participa de um experimento de psicologia, colocando-se inteiramente no lugar da pessoa descrita abaixo. "
+                  "Responda como ela responderia espontaneamente, não como um especialista.\n\n",
+        "user": "Para cada membro da categoria abaixo, diga o quanto é um bom exemplo {cat}.\n"
+                "1 = péssimo exemplo, 7 = excelente exemplo. Não há resposta certa: dê sua impressão.\n\n{liste}\n\n"
+                "Responda apenas com um objeto JSON {{\"palavra\": nota}} com um inteiro de 1 a 7 para cada palavra.",
+    },
+}
 
 
-def persona_text_en(p: pd.Series) -> str:
-    """Jumeaux des participants passés en anglais : même contenu que persona_text, en anglais."""
-    tr = {"18–20 ans": "18–20", "21–23 ans": "21–23", "24 ans ou plus": "24 or older", "en France": "in France",
-          "dans un pays francophone hors de France": "in a French-speaking country other than France",
-          "dans un pays non francophone": "in a non-French-speaking country", "français": "French", "anglais": "English"}
-    lang = tr.get(p.langue, "a language other than French or English")
-    act = p.activite.replace("étudiant(e) à l'École polytechnique, domaine principal : ", "student at École polytechnique, main field: ")
-    for fr, en in {"mathématiques": "mathematics", "physique": "physics", "informatique": "computer science",
-                   "chimie / biologie": "chemistry / biology", "économie": "economics", "autre": "other"}.items():
-        act = act.replace(f"main field: {fr}", f"main field: {en}")
-    tipi = "\n".join(f"- {t}: {int(p[f'tipi_{k + 1}'])}/7" for k, t in enumerate(TIPI_EN))
-    return (f"You are {tr.get(p.age, p.age)} years old. You grew up {tr.get(p.pays, p.pays)}. Your native language is {lang}. "
-            f"Occupation: {act}.\nWhen asked to describe yourself (1 = disagree strongly, 7 = agree strongly), you answer:\n{tipi}")
+def persona_text_foreign(p: pd.Series, L: dict) -> str:
+    field = p.activite.split("domaine principal : ")[-1]
+    tipi = "\n".join(f"- {t}: {int(p[f'tipi_{k + 1}'])}/7" for k, t in enumerate(L["tipi"]))
+    return L["persona"].format(age=L["tr"].get(p.age, p.age), pays=L["tr"].get(p.pays, p.pays),
+                               langue=L["tr"].get(p.langue, L["tr"]["autre"]), field=L["fields"].get(field, field), tipi=tipi)
 
 
 def build_prompt(persona: pd.Series, category: str, items: list[str], variant: str) -> list[dict]:
     liste = "\n".join(f"- {it}" for it in items)
-    if persona.get("lang", "fr") == "en":  # jumeau d'un participant passé en anglais : consigne humaine anglaise
-        system = ("You are taking part in a psychology experiment, fully in the shoes of the person described below. "
-                  "Answer as they would spontaneously, not as an expert.\n\n" + persona_text_en(persona))
-        user = (f"For each member of the category below, rate how good an example {CAT_EN[category]} it is.\n"
-                "1 = very poor example, 7 = excellent example. There is no right answer: give your impression.\n\n"
-                f"{liste}\n\nAnswer only with a JSON object {{\"word\": rating}} with an integer from 1 to 7 for each word.")
-        return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    lang = persona.get("lang", "fr")
+    if lang in FOREIGN:
+        L = FOREIGN[lang]
+        return [{"role": "system", "content": L["system"] + persona_text_foreign(persona, L)},
+                {"role": "user", "content": L["user"].format(cat=L["cat"][category], liste=liste)}]
     if variant == "A":  # reprend mot pour mot la consigne humaine
         system = ("Tu participes à une expérience de psychologie en te mettant entièrement dans la peau de la personne décrite. "
                   "Réponds comme elle répondrait spontanément, pas comme un expert.\n\n" + persona_text(persona))
@@ -199,11 +227,11 @@ def call_openrouter(model: str, messages: list[dict], key: str, retries: int = 4
     raise RuntimeError(f"échec après {retries} essais ({model})")
 
 
-def _canon(ratings: dict | None, from_en: dict | None) -> dict | None:
+def _canon(ratings: dict | None, to_fr: dict | None) -> dict | None:
     """Les notes sont archivées sous l'identifiant français de l'item, quelle que soit la langue montrée."""
-    if ratings is None or from_en is None:
+    if ratings is None or to_fr is None:
         return ratings
-    return {from_en[k]: v for k, v in ratings.items()}
+    return {to_fr[k]: v for k, v in ratings.items()}
 
 
 def run(args: argparse.Namespace) -> None:
@@ -214,8 +242,7 @@ def run(args: argparse.Namespace) -> None:
         personas = personas.head(args.limit)
     stim = pd.read_csv(ROOT / "stimuli" / "stimuli.csv")
     members = stim[stim.is_member == 1].groupby("category", sort=False)["item"].apply(list).to_dict()
-    to_en = dict(zip(stim.item, stim.item_en))
-    from_en = dict(zip(stim.item_en, stim.item))
+    shown_in = {lang: dict(zip(stim.item, stim[f"item_{lang}"])) for lang in FOREIGN}
     raw = OUT / "raw" / f"{args.who}_{args.variant}.jsonl"
     raw.parent.mkdir(parents=True, exist_ok=True)
     done = set()
@@ -234,15 +261,16 @@ def run(args: argparse.Namespace) -> None:
         model, p, cat, s = job
         items = members[cat][:]
         random.Random(f"{model}{p.persona_id}{cat}{s}").shuffle(items)
-        en = p.get("lang", "fr") == "en"
-        shown = [to_en[i] for i in items] if en else items
+        lang = p.get("lang", "fr")
+        shown = [shown_in[lang][i] for i in items] if lang in FOREIGN else items
         messages = build_prompt(p, cat, shown, args.variant)
         resp = call_openrouter(model, messages, key)
         text = resp["choices"][0]["message"].get("content") or ""
         rec = {"model": model, "model_served": resp.get("model"), "persona_id": p.persona_id, "category": cat, "sample": s,
                "variant": args.variant, "temperature": TEMPERATURE, "items_order": items, "messages": messages,
-               "lang": "en" if en else "fr",
-               "response": text, "ratings": _canon(parse_ratings(text, shown), from_en if en else None), "usage": resp.get("usage"),
+               "lang": lang,
+               "response": text, "ratings": _canon(parse_ratings(text, shown), dict(zip(shown, items)) if lang in FOREIGN else None),
+               "usage": resp.get("usage"),
                "timestamp": datetime.now(timezone.utc).isoformat()}
         with lock:
             with raw.open("a", encoding="utf-8") as f:
