@@ -37,7 +37,7 @@ Des agents LLM dotés de personas reproduisent-ils les jugements de typicalité 
 
 ## Agents
 
-Modèles via OpenRouter : `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `mistralai/mistral-large-4-0` ; température 1 ; *k* = 5 échantillons par persona × catégorie ; 30 personas génériques (population francophone adulte) + 1 jumeau par participant (profil + TIPI uniquement, jamais ses réponses). Même consigne et même échelle que les humains. Deux formulations de consigne testées sur le pilote et rapportées.
+Modèles via OpenRouter : `anthropic/claude-sonnet-5.5`, `anthropic/claude-haiku-5.5`, `mistralai/mistral-large-2512` (voir amendement 4) ; température 1 ; *k* = 5 échantillons par persona × catégorie ; 30 personas génériques (population francophone adulte) + 1 jumeau par participant (profil + TIPI uniquement, jamais ses réponses). Même consigne et même échelle que les humains. Deux formulations de consigne testées sur le pilote et rapportées.
 
 ## Arrêt de la collecte
 
@@ -75,3 +75,9 @@ Après un essai par l'auteur :
 - Troisième langue de passation : **portugais** (`item_pt`, mêmes concepts). Les jumeaux répondent dans la langue de leur participant.
 - Leurre *bougie* remplacé par *brique* dans les trois langues (en portugais *vela* désigne aussi la voile, membre de la catégorie sport).
 - Stockage des données : script Google Apps Script vers un dossier Drive privé (DataPipe/OSF indisponible).
+
+### Amendement 4 (6 décembre 2026, pilote des agents, avant toute donnée réelle)
+
+- `mistral-large-4-0` raisonne obligatoirement (impossible à désactiver) et consommait toute la réponse : remplacé par **`mistral-large-2512`** (sans raisonnement) pour les notes.
+- H6 : les logprobs exigent un modèle **sans raisonnement** → **`mistral-small-3.2-24b-instruct`** (température 0), routé vers un fournisseur qui renvoie les logprobs.
+- Les données du pilote des agents sont conservées à part (`data/agents/raw/pilote_*`) et ne sont pas analysées.

@@ -35,7 +35,8 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "agents"
-MODELS = ["anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5", "mistralai/mistral-large-4-0"]
+# mistral-large-4-0 raisonne obligatoirement (et épuisait max_tokens) : on prend le Large précédent, sans raisonnement.
+MODELS = ["anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5", "mistralai/mistral-large-2512"]
 TEMPERATURE = 1.0
 CAT_DE = {"oiseau": "d'oiseau", "fruit": "de fruit", "meuble": "de meuble", "sport": "de sport", "plat": "de plat", "métier": "de métier"}
 PREP = {"Sénégal": "au ", "Maroc": "au ", "Canada": "au "}
@@ -235,7 +236,7 @@ def _canon(ratings: dict | None, to_fr: dict | None) -> dict | None:
 
 
 def run(args: argparse.Namespace) -> None:
-    load_dotenv(ROOT / ".env")
+    load_dotenv(ROOT / ".env", override=True)  # le .env prime sur une variable du shell
     key = os.environ.get("OPENROUTER_API_KEY") or sys.exit("OPENROUTER_API_KEY manquante dans .env")
     personas = pd.read_csv(OUT / f"personas_{args.who}.csv")
     if args.limit:
@@ -293,19 +294,21 @@ def run(args: argparse.Namespace) -> None:
 # ---------------------------------------------------------------- H6 : vérification par les LLM
 # Analogue de la vitesse humaine : (1) Mistral, probabilité du jeton « oui » (logprobs) ;
 # (2) Claude Haiku avec raisonnement, nombre de jetons de raisonnement avant de répondre. Pas de persona.
-VERIFY_MODELS = {"mistralai/mistral-large-4-0": "logprobs", "anthropic/claude-haiku-5.5": "reasoning"}
+# Logprobs : un modèle SANS raisonnement (sinon le 1er jeton suit une délibération et vaut ~1).
+VERIFY_MODELS = {"mistralai/mistral-small-3.2-24b-instruct": "logprobs", "anthropic/claude-haiku-5.5": "reasoning"}
 CAT_UN = {"oiseau": "un oiseau", "fruit": "un fruit", "meuble": "un meuble", "sport": "un sport", "plat": "un plat", "métier": "un métier"}
 
 
 def p_oui(top: list[dict]) -> float | None:
     """P(oui) / (P(oui) + P(non)) à partir des top_logprobs du premier jeton."""
-    po = sum(math.exp(t["logprob"]) for t in top if t["token"].strip().lower().startswith("oui"))
-    pn = sum(math.exp(t["logprob"]) for t in top if t["token"].strip().lower().startswith("non"))
+    # Le premier jeton peut être « oui », « Oui » ou seulement « O » (puis « ui ») : on accepte les préfixes.
+    po = sum(math.exp(t["logprob"]) for t in top if t["token"].strip().lower() in ("o", "ou", "oui"))
+    pn = sum(math.exp(t["logprob"]) for t in top if t["token"].strip().lower() in ("n", "no", "non"))
     return po / (po + pn) if po + pn > 0 else None
 
 
 def verify(args: argparse.Namespace) -> None:
-    load_dotenv(ROOT / ".env")
+    load_dotenv(ROOT / ".env", override=True)  # le .env prime sur une variable du shell
     key = os.environ.get("OPENROUTER_API_KEY") or sys.exit("OPENROUTER_API_KEY manquante dans .env")
     stim = pd.read_csv(ROOT / "stimuli" / "stimuli.csv")
     raw = OUT / "raw" / "verification.jsonl"
@@ -321,7 +324,8 @@ def verify(args: argparse.Namespace) -> None:
         messages = [{"role": "system", "content": "Réponds uniquement par « oui » ou par « non »."},
                     {"role": "user", "content": f"« {it.item} » : est-ce {CAT_UN[it.category]} ?"}]
         if VERIFY_MODELS[model] == "logprobs":
-            resp = call_openrouter(model, messages, key, max_tokens=2, temperature=0, logprobs=True, top_logprobs=10)
+            resp = call_openrouter(model, messages, key, max_tokens=2, temperature=0, logprobs=True, top_logprobs=10,
+                                   provider={"require_parameters": True})  # seuls certains fournisseurs renvoient les logprobs
             lp = (resp["choices"][0].get("logprobs") or {}).get("content") or [{}]
             extra = {"p_oui": p_oui(lp[0].get("top_logprobs", []))}
         else:
@@ -378,4 +382,5 @@ if __name__ == "__main__":
 
 # Vérification minimale du parseur de logprobs : uv run python -c "import agents.run_agents"
 assert abs(p_oui([{"token": "oui", "logprob": math.log(0.6)}, {"token": " non", "logprob": math.log(0.2)}]) - 0.75) < 1e-9
+assert abs(p_oui([{"token": "O", "logprob": math.log(0.3)}, {"token": "non", "logprob": math.log(0.3)}, {"token": "!", "logprob": math.log(0.4)}]) - 0.5) < 1e-9
 assert parse_ratings('```json\n{"Chaise": 6, "pouf": 2}\n```', ["chaise", "pouf"]) == {"chaise": 6, "pouf": 2}
