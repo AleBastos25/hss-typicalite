@@ -60,7 +60,7 @@ def exclusions(trials: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     per = trials.groupby("participant").agg(n_essais=("correct", "size"), exactitude=("correct", "mean"),
                                             sans_reponse=("timeout", "mean"), version=("version", "first"),
                                             appareil=("device", "first"), langue=("lang", "first"))
-    per["exclu"] = (per.exactitude < 0.80) | (per.sans_reponse > 0.20)
+    per["exclu"] = (per.n_essais < 30) | (per.exactitude < 0.80) | (per.sans_reponse > 0.20)  # ≥ 1 bloc complet
     keep = trials[~trials.participant.isin(per.index[per.exclu])]
     keep = keep[keep.correct & ~keep.timeout & (keep.rt >= 200)].copy()
     keep["log_rt"] = np.log(keep.rt)

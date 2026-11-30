@@ -81,3 +81,9 @@ Après un essai par l'auteur :
 - `mistral-large-4-0` raisonne obligatoirement (impossible à désactiver) et consommait toute la réponse : remplacé par **`mistral-large-2512`** (sans raisonnement) pour les notes.
 - H6 : les logprobs exigent un modèle **sans raisonnement** → **`mistral-small-3.2-24b-instruct`** (température 0), routé vers un fournisseur qui renvoie les logprobs.
 - Les données du pilote des agents sont conservées à part (`data/agents/raw/pilote_*`) et ne sont pas analysées.
+
+### Amendement 5 (6 décembre 2026, avant toute donnée réelle) — inclusion et pondération
+
+- **Inclusion** : un participant entre dans l'analyse s'il a terminé au moins un bloc d'essais chronométrés (≥ 30 essais principaux), même s'il a abandonné ensuite, et s'il passe les critères d'exclusion.
+- **Analyse principale (inchangée)** : une pente par participant, **poids égal**, test *t* — la question porte sur l'effet chez les personnes.
+- **Analyses de sensibilité** : (1) modèle mixte sur tous les essais (pondère de fait par le nombre d'essais) ; (2) test *t* pondéré par le nombre d'essais « oui » corrects de chaque participant. Si les trois analyses divergent, la divergence est rapportée et discutée.
