@@ -1,0 +1,17 @@
+persona_id,type,lang,age,pays,lieu,langue,activite,tipi_1,tipi_2,tipi_3,tipi_4,tipi_5,tipi_6,tipi_7,tipi_8,tipi_9,tipi_10
+J-P-0AJY,jumeau,pt,24 ans ou plus,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : informatique",5,3,4,5,6,4,4,5,3,4
+J-P-3102,jumeau,pt,24 ans ou plus,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : autre",7,7,4,5,4,3,7,4,3,3
+J-P-431G,jumeau,pt,24 ans ou plus,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : mathématiques",5,7,5,5,6,2,6,5,2,2
+J-P-99EA,jumeau,pt,24 ans ou plus,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : mathématiques",3,5,2,7,5,5,2,7,1,3
+J-P-C8ET,jumeau,fr,21–23 ans,dans un pays francophone hors de France,,autre,"étudiant(e) à l'École polytechnique, domaine principal : mathématiques",4,3,6,3,4,6,6,5,6,5
+J-P-D4CE,jumeau,pt,21–23 ans,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : informatique",2,5,7,3,6,6,4,1,6,1
+J-P-D52B,jumeau,pt,21–23 ans,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : mathématiques",2,3,7,2,5,4,6,1,6,1
+J-P-FOBD,jumeau,fr,24 ans ou plus,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : informatique",6,5,6,4,7,4,6,5,7,4
+J-P-MTG7,jumeau,pt,21–23 ans,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : informatique",5,3,5,5,6,5,5,3,7,3
+J-P-N0TX,jumeau,fr,18–20 ans,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : informatique",5,2,5,2,5,6,5,5,7,4
+J-P-O6AM,jumeau,pt,24 ans ou plus,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : autre",7,7,4,5,4,3,7,4,3,3
+J-P-QOSE,jumeau,pt,24 ans ou plus,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : autre",7,7,4,6,4,2,7,3,4,3
+J-P-RXO3,jumeau,pt,24 ans ou plus,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : mathématiques",2,5,2,7,4,7,3,7,2,7
+J-P-TEJC,jumeau,pt,24 ans ou plus,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : autre",7,7,3,7,2,2,5,5,1,2
+J-P-W1CR,jumeau,pt,18–20 ans,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : autre",6,6,5,5,6,4,6,1,4,2
+J-P-Y8L0,jumeau,pt,18–20 ans,dans un pays non francophone,,portugais,"étudiant(e) à l'École polytechnique, domaine principal : physique",7,6,6,6,5,3,6,5,4,4
