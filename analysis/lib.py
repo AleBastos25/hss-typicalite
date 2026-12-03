@@ -67,17 +67,15 @@ def exclusions(trials: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return per, keep
 
 
-def loo_typicality(ratings: pd.DataFrame) -> pd.DataFrame:
-    """Typicalité de chaque item pour chaque participant = moyenne des notes des AUTRES participants."""
+def loo_typicality(ratings: pd.DataFrame, participants) -> pd.DataFrame:
+    """Typicalité de chaque item pour chaque participant = moyenne des notes des AUTRES participants.
+    Pour qui n'a pas noté l'item (version courte, abandon avant les notes, mot inconnu), les « autres » sont tous les notateurs."""
     s = ratings.groupby("item_id").rating.agg(["sum", "count"])
-    r = ratings.merge(s, left_on="item_id", right_index=True)
-    r["typ_loo"] = (r["sum"] - r.rating) / (r["count"] - 1)
-    all_parts = ratings.participant.unique()
-    # Un participant de la version courte n'a pas noté les items « longs » : on utilise alors la moyenne de tous.
-    grid = pd.MultiIndex.from_product([all_parts, s.index], names=["participant", "item_id"]).to_frame(index=False)
-    grid = grid.merge(r[["participant", "item_id", "typ_loo", "rating"]], how="left")
-    grid["typ_loo"] = grid.typ_loo.fillna(grid.item_id.map(s["sum"] / s["count"]))
-    return grid.rename(columns={"rating": "typ_propre"})
+    grid = pd.MultiIndex.from_product([list(participants), s.index], names=["participant", "item_id"]).to_frame(index=False)
+    grid = grid.merge(ratings[["participant", "item_id", "rating"]], how="left").merge(s, left_on="item_id", right_index=True)
+    own = grid.rating.fillna(0)
+    grid["typ_loo"] = (grid["sum"] - own) / (grid["count"] - grid.rating.notna())
+    return grid[["participant", "item_id", "typ_loo", "rating"]].rename(columns={"rating": "typ_propre"})
 
 
 def mean_ci(x: np.ndarray, conf: float = 0.95) -> tuple[float, float, float]:
@@ -121,16 +119,21 @@ def load_agents(path: Path) -> pd.DataFrame:
     return a.merge(STIM[["item", "item_id", "cat_type"]], on="item", how="left") if len(a) else a
 
 
+def _corr(x: np.ndarray, y: np.ndarray) -> float:
+    m = ~np.isnan(x) & ~np.isnan(y)
+    return np.corrcoef(x[m], y[m])[0, 1] if m.sum() >= 5 else np.nan
+
+
 def permutation_twins(h_mat: np.ndarray, t_mat: np.ndarray, n_perm: int = 10000, seed: int = 0) -> dict:
-    """h_mat, t_mat : participants × items (mêmes lignes = paires humain/jumeau). Statistique = diag − hors-diag."""
+    """h_mat, t_mat : participants × items (mêmes lignes = paires humain/jumeau ; NaN = item non noté).
+    Corrélation sur les items notés par les deux. Statistique = moyenne diagonale − moyenne hors diagonale."""
     n = len(h_mat)
-    C = np.array([[np.corrcoef(h_mat[i], t_mat[j])[0, 1] for j in range(n)] for i in range(n)])
+    C = np.array([[_corr(h_mat[i], t_mat[j]) for j in range(n)] for i in range(n)])
     off = ~np.eye(n, dtype=bool)
     stat = np.nanmean(np.diag(C)) - np.nanmean(C[off])
     rng = np.random.default_rng(seed)
     null = []
     for _ in range(n_perm):
-        p = rng.permutation(n)
-        Cp = C[:, p]
+        Cp = C[:, rng.permutation(n)]
         null.append(np.nanmean(np.diag(Cp)) - np.nanmean(Cp[off]))
     return {"C": C, "stat": stat, "p": (np.sum(np.array(null) >= stat) + 1) / (n_perm + 1)}
