@@ -7455,11 +7455,12 @@ typicalité d'un item pour un participant est la moyenne des notes des <strong>a
 <div class="jp-InputArea jp-Cell-inputArea">
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span><span class="p">;</span> <span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s1">'ignore'</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span><span class="p">;</span> <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s1">'ignore'</span><span class="p">)</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span><span class="o">,</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="o">,</span><span class="w"> </span><span class="nn">statsmodels.formula.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smf</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
 <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">[:</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'.'</span><span class="p">,</span> <span class="s1">'analysis'</span><span class="p">]</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">lib</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s1">'ignore'</span><span class="p">)</span>  <span class="c1"># après les imports : statsmodels réactive ses propres avertissements</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="n">DATA</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'DATA'</span><span class="p">,</span> <span class="s1">'human'</span><span class="p">)</span>  <span class="c1"># 'test' = données simulées (analysis/simulate.py), jamais commitées</span>
 <span class="n">AGENTS</span> <span class="o">=</span> <span class="n">ROOT</span> <span class="o">/</span> <span class="s1">'data'</span> <span class="o">/</span> <span class="s1">'agents'</span> <span class="o">/</span> <span class="s1">'raw'</span> <span class="k">if</span> <span class="n">DATA</span> <span class="o">==</span> <span class="s1">'human'</span> <span class="k">else</span> <span class="n">ROOT</span> <span class="o">/</span> <span class="s1">'data'</span> <span class="o">/</span> <span class="s1">'test'</span>
@@ -7496,6 +7497,7 @@ typicalité d'un item pour un participant est la moyenne des notes des <strong>a
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">per</span><span class="p">,</span> <span class="n">kept</span> <span class="o">=</span> <span class="n">exclusions</span><span class="p">(</span><span class="n">trials</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">per</span><span class="p">)</span><span class="si">}</span><span class="s2"> participants, </span><span class="si">{</span><span class="n">per</span><span class="o">.</span><span class="n">exclu</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> exclu(s) ; versions : </span><span class="si">{</span><span class="n">per</span><span class="o">.</span><span class="n">version</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span><span class="si">}</span><span class="s2"> ; appareils : </span><span class="si">{</span><span class="n">per</span><span class="o">.</span><span class="n">appareil</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span><span class="si">}</span><span class="s2"> ; langues : </span><span class="si">{</span><span class="n">per</span><span class="o">.</span><span class="n">langue</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'langue maternelle (valides) :'</span><span class="p">,</span> <span class="n">profiles</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'participant'</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">per</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">~</span><span class="n">per</span><span class="o">.</span><span class="n">exclu</span><span class="p">]]</span><span class="o">.</span><span class="n">langue</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
 <span class="n">per</span>
 </pre></div>
 </div>
@@ -7510,6 +7512,7 @@ typicalité d'un item pour un participant est la moyenne des notes des <strong>a
 <div class="jp-OutputArea-child">
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>16 participants, 1 exclu(s) ; versions : {'longue': 14, 'courte': 2} ; appareils : {'mobile': 12, 'ordinateur': 4} ; langues : {'pt': 13, 'fr': 3}
+langue maternelle (valides) : {'Portugais': 14, 'Autre': 1}
 </pre>
 </div>
 </div>
@@ -8075,8 +8078,13 @@ dtype: float64</pre>
 <div class="jp-InputArea jp-Cell-inputArea">
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">mm</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">mixedlm</span><span class="p">(</span><span class="s1">'log_rt ~ typ_loo * cat_type'</span><span class="p">,</span> <span class="n">yes</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s1">'typ_loo'</span><span class="p">]),</span> <span class="n">groups</span><span class="o">=</span><span class="s1">'participant'</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">y_mm</span> <span class="o">=</span> <span class="n">yes</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s1">'typ_loo'</span><span class="p">])</span>
+<span class="c1"># modèle pré-enregistré : effet fixe de la typicalité et du type de catégorie, ordonnée aléatoire par participant</span>
+<span class="n">mm</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">mixedlm</span><span class="p">(</span><span class="s1">'log_rt ~ typ_loo + cat_type'</span><span class="p">,</span> <span class="n">y_mm</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="s1">'participant'</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">mm</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span><span class="o">.</span><span class="n">tables</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="c1"># robustesse : pente aléatoire de la typicalité par participant</span>
+<span class="n">mm2</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">mixedlm</span><span class="p">(</span><span class="s1">'log_rt ~ typ_loo + cat_type'</span><span class="p">,</span> <span class="n">y_mm</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="s1">'participant'</span><span class="p">,</span> <span class="n">re_formula</span><span class="o">=</span><span class="s1">'~typ_loo'</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"avec pente aléatoire : typ_loo = </span><span class="si">{</span><span class="n">mm2</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">'typ_loo'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (p = </span><span class="si">{</span><span class="n">mm2</span><span class="o">.</span><span class="n">pvalues</span><span class="p">[</span><span class="s1">'typ_loo'</span><span class="p">]</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
 <span class="n">own</span> <span class="o">=</span> <span class="n">h1_slopes</span><span class="p">(</span><span class="n">yes</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s1">'typ_propre'</span><span class="p">]),</span> <span class="s1">'typ_propre'</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Pentes avec la note propre :'</span><span class="p">);</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">one_sample_test</span><span class="p">(</span><span class="n">own</span><span class="o">.</span><span class="n">pente</span><span class="p">))</span>
 </pre></div>
@@ -8091,12 +8099,12 @@ dtype: float64</pre>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>                                Coef. Std.Err.       z  P&gt;|z|  [0.025  0.975]
-Intercept                       7.657    0.124  61.904  0.000   7.415   7.900
-cat_type[T.naturelle]          -0.208    0.192  -1.086  0.278  -0.583   0.167
-typ_loo                        -0.089    0.018  -4.819  0.000  -0.125  -0.053
-typ_loo:cat_type[T.naturelle]   0.034    0.030   1.135  0.257  -0.025   0.093
-participant Var                 0.022    0.036                               
+<pre>                        Coef. Std.Err.       z  P&gt;|z|  [0.025  0.975]
+Intercept               7.576    0.101  74.923  0.000   7.378   7.774
+cat_type[T.naturelle]   0.008    0.019   0.423  0.673  -0.030   0.046
+typ_loo                -0.076    0.015  -5.207  0.000  -0.105  -0.048
+participant Var         0.022    0.036                               
+avec pente aléatoire : typ_loo = -0.076 (p = 0.0000)
 Pentes avec la note propre :
 </pre>
 </div>
@@ -8110,6 +8118,144 @@ IC95_haut       -0.025
 t               -3.810
 p_unilatéral     0.002
 d_Cohen         -1.205
+dtype: float64</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=914a1229">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Exploratoire (non pré-enregistré) : items ambigus.</strong> Certains items ont été majoritairement « mal » répondus : des leurres que beaucoup considèrent comme membres (<em>réfrigérateur → meuble</em>, <em>étudiant → métier</em>) et des membres que beaucoup rejettent (<em>olive → fruit</em>). Ils n'entrent dans H1 que par leurs essais corrects ; on vérifie que l'effet ne dépend pas d'eux.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6426155e">
+<details class="code"><summary>Voir le code</summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">acc_item</span> <span class="o">=</span> <span class="n">trials_v</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'item'</span><span class="p">,</span> <span class="s1">'is_member'</span><span class="p">,</span> <span class="s1">'category'</span><span class="p">])</span><span class="o">.</span><span class="n">correct</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s1">'exactitude'</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="n">display</span><span class="p">(</span><span class="n">acc_item</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s1">'exactitude'</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'item'</span><span class="p">))</span>
+<span class="n">ambigus</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">acc_item</span><span class="p">[</span><span class="n">acc_item</span><span class="o">.</span><span class="n">exactitude</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">)</span>
+<span class="n">s_amb</span> <span class="o">=</span> <span class="n">h1_slopes</span><span class="p">(</span><span class="n">yes</span><span class="p">[</span><span class="o">~</span><span class="n">yes</span><span class="o">.</span><span class="n">item</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">ambigus</span><span class="p">)])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Sans les </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ambigus</span><span class="p">)</span><span class="si">}</span><span class="s1"> items à &lt; 50 % d</span><span class="se">\'</span><span class="s1">exactitude :'</span><span class="p">);</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">one_sample_test</span><span class="p">(</span><span class="n">s_amb</span><span class="o">.</span><span class="n">pente</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>is_member</th>
+<th>category</th>
+<th>exactitude</th>
+</tr>
+<tr>
+<th>item</th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>réfrigérateur</th>
+<td>0</td>
+<td>meuble</td>
+<td>0.167</td>
+</tr>
+<tr>
+<th>olive</th>
+<td>1</td>
+<td>fruit</td>
+<td>0.214</td>
+</tr>
+<tr>
+<th>étudiant</th>
+<td>0</td>
+<td>métier</td>
+<td>0.273</td>
+</tr>
+<tr>
+<th>four</th>
+<td>0</td>
+<td>meuble</td>
+<td>0.333</td>
+</tr>
+<tr>
+<th>télévision</th>
+<td>0</td>
+<td>meuble</td>
+<td>0.385</td>
+</tr>
+<tr>
+<th>rideau</th>
+<td>0</td>
+<td>meuble</td>
+<td>0.385</td>
+</tr>
+<tr>
+<th>lampe</th>
+<td>0</td>
+<td>meuble</td>
+<td>0.500</td>
+</tr>
+<tr>
+<th>papillon</th>
+<td>0</td>
+<td>oiseau</td>
+<td>0.538</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Sans les 6 items à &lt; 50 % d'exactitude :
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
+<pre>N               1.500e+01
+moyenne        -8.008e-02
+IC95_bas       -1.224e-01
+IC95_haut      -3.775e-02
+t              -4.058e+00
+p_unilatéral    5.874e-04
+d_Cohen        -1.048e+00
 dtype: float64</pre>
 </div>
 </div>
@@ -8282,7 +8428,15 @@ mistral-large-2512        30  10800
     <span class="n">f</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">ols</span><span class="p">(</span><span class="sa">f</span><span class="s1">'TR_humain ~ log_freq + n_lettres + Q("</span><span class="si">{</span><span class="n">pred</span><span class="si">}</span><span class="s1">")'</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
     <span class="n">r</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">pearsonr</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="n">pred</span><span class="p">],</span> <span class="n">d</span><span class="o">.</span><span class="n">TR_humain</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'prédicteur'</span><span class="p">:</span> <span class="n">pred</span><span class="p">,</span> <span class="s1">'r avec TR'</span><span class="p">:</span> <span class="n">r</span><span class="p">,</span> <span class="s1">'p (r)'</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span> <span class="s1">'β typicalité (ms/point)'</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'p (β)'</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">pvalues</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'ΔR² vs fréq.+longueur'</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">rsquared</span> <span class="o">-</span> <span class="n">base</span><span class="o">.</span><span class="n">rsquared</span><span class="p">})</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'prédicteur'</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'prédicteur'</span><span class="p">))</span>
+
+<span class="c1"># La différence r(humains) − r(LLM) est-elle fiable ? IC 95 % par bootstrap sur les items</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">boot</span> <span class="o">=</span> <span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">models</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2000</span><span class="p">):</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">),</span> <span class="n">replace</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mf">1e9</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">models</span><span class="p">:</span> <span class="n">boot</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">humains</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">TR_humain</span><span class="p">)</span> <span class="o">-</span> <span class="n">b</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">TR_humain</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="si">}</span><span class="s1"> items (membres avec fréquence Lexique)'</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">m</span><span class="p">:</span> <span class="p">{</span><span class="s1">'r(humains) − r(LLM)'</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="n">humains</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">TR_humain</span><span class="p">)</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">TR_humain</span><span class="p">),</span> <span class="s1">'IC95 bas'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">boot</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="mf">2.5</span><span class="p">),</span> <span class="s1">'IC95 haut'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">boot</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="mf">97.5</span><span class="p">)}</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">models</span><span class="p">})</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8293,8 +8447,8 @@ mistral-large-2512        30  10800
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div class="jp-OutputArea-child">
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
     .dataframe tbody tr th:only-of-type {
@@ -8366,6 +8520,61 @@ mistral-large-2512        30  10800
 </div>
 </div>
 </div>
+<div class="jp-OutputArea-child">
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>70 items (membres avec fréquence Lexique)
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>r(humains) − r(LLM)</th>
+<th>IC95 bas</th>
+<th>IC95 haut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>claude-haiku-5.5</th>
+<td>-0.242</td>
+<td>-0.484</td>
+<td>0.038</td>
+</tr>
+<tr>
+<th>claude-sonnet-5.5</th>
+<td>-0.159</td>
+<td>-0.352</td>
+<td>0.072</td>
+</tr>
+<tr>
+<th>mistral-large-2512</th>
+<td>-0.216</td>
+<td>-0.447</td>
+<td>0.056</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -8390,6 +8599,10 @@ mistral-large-2512        30  10800
 <span class="k">if</span> <span class="n">V</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'Pas encore de données de vérification LLM.'</span><span class="p">)</span>
 <span class="k">else</span><span class="p">:</span>
+    <span class="c1"># Diagnostic : la mesure varie-t-elle assez pour être comparée ?</span>
+    <span class="n">hk</span> <span class="o">=</span> <span class="n">V</span><span class="p">[</span><span class="n">V</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s1">'haiku'</span><span class="p">)];</span> <span class="n">ms</span> <span class="o">=</span> <span class="n">V</span><span class="p">[</span><span class="n">V</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s1">'mistral'</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">V</span><span class="o">.</span><span class="n">item_id</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">items</span><span class="o">.</span><span class="n">index</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Haiku : </span><span class="si">{</span><span class="p">(</span><span class="n">hk</span><span class="o">.</span><span class="n">reasoning_tokens</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> des appels sans aucun jeton de raisonnement ; "</span>
+          <span class="sa">f</span><span class="s2">"Mistral : P(oui) médian des membres = </span><span class="si">{</span><span class="n">ms</span><span class="o">.</span><span class="n">p_oui</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="p">(</span><span class="n">ms</span><span class="o">.</span><span class="n">p_oui</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">.99</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> au-dessus de 0,99"</span><span class="p">)</span>
     <span class="n">v</span> <span class="o">=</span> <span class="n">V</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'item_id'</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">p_oui</span><span class="o">=</span><span class="p">(</span><span class="s1">'p_oui'</span><span class="p">,</span> <span class="s1">'mean'</span><span class="p">),</span> <span class="n">jetons</span><span class="o">=</span><span class="p">(</span><span class="s1">'reasoning_tokens'</span><span class="p">,</span> <span class="s1">'mean'</span><span class="p">))</span>
     <span class="n">d6</span> <span class="o">=</span> <span class="n">items</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s1">'TR_humain'</span><span class="p">])</span>
     <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
@@ -8407,6 +8620,12 @@ mistral-large-2512        30  10800
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Haiku : 99% des appels sans aucun jeton de raisonnement ; Mistral : P(oui) médian des membres = 0.9986, 83% au-dessus de 0,99
+</pre>
+</div>
+</div>
 <div class="jp-OutputArea-child">
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <div>
@@ -8472,10 +8691,9 @@ mistral-large-2512        30  10800
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">sd_llm</span> <span class="o">=</span> <span class="n">pers</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'item_id'</span><span class="p">,</span> <span class="s1">'cat_type'</span><span class="p">])</span><span class="o">.</span><span class="n">rating</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
 <span class="n">sd_hum</span> <span class="o">=</span> <span class="n">ratings_v</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'item_id'</span><span class="p">,</span> <span class="s1">'cat_type'</span><span class="p">])</span><span class="o">.</span><span class="n">rating</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s1">'humains'</span><span class="p">)</span>
-<span class="n">sd_all</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">sd_llm</span><span class="p">,</span> <span class="n">sd_hum</span><span class="p">])</span>
-<span class="n">tab</span> <span class="o">=</span> <span class="n">sd_all</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'cat_type'</span><span class="p">])</span><span class="o">.</span><span class="n">rating</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">unstack</span><span class="p">()</span>
-<span class="n">tab</span><span class="p">[</span><span class="s1">'p (Welch, culturelle &gt; naturelle)'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">stats</span><span class="o">.</span><span class="n">ttest_ind</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">cat_type</span> <span class="o">==</span> <span class="s1">'culturelle'</span><span class="p">]</span><span class="o">.</span><span class="n">rating</span><span class="p">,</span> <span class="n">g</span><span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">cat_type</span> <span class="o">==</span> <span class="s1">'naturelle'</span><span class="p">]</span><span class="o">.</span><span class="n">rating</span><span class="p">,</span> <span class="n">equal_var</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">alternative</span><span class="o">=</span><span class="s1">'greater'</span><span class="p">)</span><span class="o">.</span><span class="n">pvalue</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">sd_all</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'model'</span><span class="p">)]</span>
-<span class="n">tab</span>
+<span class="c1"># Descriptif : l'unité qui distingue naturel/culturel est la catégorie (3 contre 3), pas l'item ;</span>
+<span class="c1"># un test sur 72 items traiterait comme indépendants des items d'une même catégorie.</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">sd_llm</span><span class="p">,</span> <span class="n">sd_hum</span><span class="p">])</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'cat_type'</span><span class="p">])</span><span class="o">.</span><span class="n">rating</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">unstack</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8508,11 +8726,9 @@ mistral-large-2512        30  10800
 <th>cat_type</th>
 <th>culturelle</th>
 <th>naturelle</th>
-<th>p (Welch, culturelle &gt; naturelle)</th>
 </tr>
 <tr>
 <th>model</th>
-<th></th>
 <th></th>
 <th></th>
 </tr>
@@ -8520,27 +8736,23 @@ mistral-large-2512        30  10800
 <tbody>
 <tr>
 <th>claude-haiku-5.5</th>
-<td>0.490</td>
-<td>0.193</td>
-<td>9.840e-13</td>
+<td>0.49</td>
+<td>0.19</td>
 </tr>
 <tr>
 <th>claude-sonnet-5.5</th>
-<td>0.353</td>
-<td>0.210</td>
-<td>2.193e-06</td>
+<td>0.35</td>
+<td>0.21</td>
 </tr>
 <tr>
 <th>humains</th>
-<td>0.969</td>
-<td>1.054</td>
-<td>6.973e-01</td>
+<td>0.97</td>
+<td>1.05</td>
 </tr>
 <tr>
 <th>mistral-large-2512</th>
-<td>0.904</td>
-<td>0.369</td>
-<td>2.157e-14</td>
+<td>0.90</td>
+<td>0.37</td>
 </tr>
 </tbody>
 </table>
@@ -8573,7 +8785,10 @@ mistral-large-2512        30  10800
     <span class="nb">print</span><span class="p">(</span><span class="s1">'Pas encore de données de jumeaux.'</span><span class="p">)</span>
 <span class="k">else</span><span class="p">:</span>
     <span class="n">J</span><span class="p">[</span><span class="s1">'participant'</span><span class="p">]</span> <span class="o">=</span> <span class="n">J</span><span class="o">.</span><span class="n">persona_id</span><span class="o">.</span><span class="n">str</span><span class="p">[</span><span class="mi">2</span><span class="p">:]</span>
-    <span class="n">tw</span> <span class="o">=</span> <span class="n">J</span><span class="p">[</span><span class="n">J</span><span class="o">.</span><span class="n">participant</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">valid</span><span class="p">)]</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'participant'</span><span class="p">,</span> <span class="s1">'item_id'</span><span class="p">])</span><span class="o">.</span><span class="n">rating</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+    <span class="c1"># Un humain donne UNE note par item : on prend donc un seul échantillon par jumeau (le premier),</span>
+    <span class="c1"># sinon la moyenne de 5 échantillons réduirait artificiellement la variance des jumeaux.</span>
+    <span class="n">raters</span> <span class="o">=</span> <span class="n">ratings_v</span><span class="o">.</span><span class="n">participant</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
+    <span class="n">tw</span> <span class="o">=</span> <span class="n">J</span><span class="p">[</span><span class="n">J</span><span class="o">.</span><span class="n">participant</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">raters</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">J</span><span class="p">[</span><span class="s1">'sample'</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)]</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'participant'</span><span class="p">,</span> <span class="s1">'item_id'</span><span class="p">])</span><span class="o">.</span><span class="n">rating</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">mdl</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">tw</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'model'</span><span class="p">):</span>
         <span class="n">T</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s1">'participant'</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s1">'item_id'</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s1">'rating'</span><span class="p">)</span>
@@ -8640,36 +8855,36 @@ mistral-large-2512        30  10800
 <tbody>
 <tr>
 <th>claude-haiku-5.5</th>
-<td>15</td>
+<td>12</td>
 <td>72</td>
-<td>0.240</td>
+<td>0.430</td>
 <td>1.011</td>
-<td>7.348e-12</td>
-<td>0.404</td>
-<td>0.408</td>
-<td>0.686</td>
+<td>1.869e-09</td>
+<td>0.356</td>
+<td>0.389</td>
+<td>0.981</td>
 </tr>
 <tr>
 <th>claude-sonnet-5.5</th>
-<td>15</td>
+<td>12</td>
 <td>72</td>
-<td>0.221</td>
+<td>0.313</td>
 <td>1.011</td>
-<td>4.913e-12</td>
-<td>0.453</td>
-<td>0.447</td>
-<td>0.195</td>
+<td>2.696e-11</td>
+<td>0.444</td>
+<td>0.430</td>
+<td>0.091</td>
 </tr>
 <tr>
 <th>mistral-large-2512</th>
-<td>15</td>
+<td>12</td>
 <td>72</td>
-<td>0.571</td>
+<td>0.891</td>
 <td>1.011</td>
-<td>1.000e-05</td>
-<td>0.361</td>
-<td>0.344</td>
-<td>0.136</td>
+<td>9.866e-02</td>
+<td>0.332</td>
+<td>0.316</td>
+<td>0.226</td>
 </tr>
 </tbody>
 </table>
@@ -8730,50 +8945,61 @@ claude-sonnet-5.5    0.969          0.740
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="5.-Discussion">5. Discussion<a class="anchor-link" href="#5.-Discussion">¶</a></h2><p><strong>L'effet de typicalité est net chez les humains (H1).</strong> Sur 15 participants valides, 13 ont une pente négative :
 chaque point de typicalité en plus raccourcit le temps de vérification d'environ 7 % (pente moyenne de log(TR)
-−0,068, IC 95 % [−0,105 ; −0,032], <em>t</em>(14) = −4,06, <em>p</em> unilatéral &lt; 0,001, <em>d</em> = −1,05). Les deux analyses de
-sensibilité pré-enregistrées concordent (test <em>t</em> pondéré : −0,077 ; modèle mixte : −0,089 par point, <em>p</em> &lt; 0,001),
-ainsi que l'analyse secondaire avec la note propre de chaque participant. L'effet ne diffère pas nettement entre
-catégories naturelles et culturelles (interaction non significative), et il est présent dans les deux langues de
-passation. Rosch (1975) et Rips et al. (1973) se répliquent donc avec 15 personnes, en ligne, majoritairement sur téléphone.</p>
+−0,068, IC 95 % [−0,105 ; −0,032], <em>t</em>(14) = −4,06, <em>p</em> unilatéral &lt; 0,001, <em>d</em> = −1,05). Les analyses de sensibilité
+pré-enregistrées concordent (test <em>t</em> pondéré : −0,077 ; modèle mixte : −0,076, identique avec une pente aléatoire par
+participant), de même que l'analyse avec la note propre de chaque participant et, à titre exploratoire, l'analyse
+sans les six items ambigus (−0,080). Rosch (1975) et Rips et al. (1973) se répliquent donc avec 15 personnes, en ligne,
+majoritairement sur téléphone et majoritairement en langue maternelle portugaise. Le modèle mixte ne montre pas de
+différence de niveau entre catégories naturelles et culturelles ; la taille de l'échantillon ne permet pas de dire
+davantage sur ce contraste.</p>
 <p><strong>Les LLM retrouvent l'ordre de typicalité, pas son niveau.</strong> Les notes moyennes des personas corrèlent avec celles
-des humains (<em>r</em> = 0,76 pour Sonnet, 0,67 pour Haiku, 0,62 pour Mistral), mais elles sont systématiquement plus basses
-(moyenne humaine 6,3/7 contre 5,0–5,5) : les modèles sont plus « sévères » et dispersent davantage l'échelle. La
-formulation de la consigne compte peu (variante B : <em>r</em> = 0,91–0,97 avec la variante A).</p>
-<p><strong>Ils prédisent mal le comportement humain (H2, H6).</strong> La typicalité humaine explique 21 % de variance du TR moyen
-par item au-delà de la fréquence et de la longueur ; celle des LLM 4 à 9 % seulement (significative pour Sonnet,
-<em>p</em> = 0,01, pas pour les deux autres). Et l'« hésitation » interne des modèles, probabilité du « oui » ou nombre de
-jetons de raisonnement, n'a aucun lien avec la lenteur humaine (ρ = 0,01 et −0,13). Savoir qu'une autruche est un
-oiseau atypique n'implique pas d'avoir le même coût de traitement que nous.</p>
-<p><strong>Les personas créent une variabilité que les humains n'ont pas (H3), et en effacent une qu'ils ont (H4).</strong>
-Entre personas génériques, les notes divergent beaucoup plus pour les catégories culturelles (sport, plat, métier)
-que pour les naturelles, pour les trois modèles. Chez les humains, aucune différence (écart-type 0,97 contre 1,05,
-<em>p</em> = 0,70). Notre interprétation : les modèles appliquent un stéréotype (l'âge ou le pays d'une persona « doit » changer
-ce qu'est un bon plat) que nos participants ne montrent pas — avec la réserve que nos participants sont bien plus
-homogènes que les personas. À l'inverse, les jumeaux numériques des participants sont bien plus homogènes que les
-participants eux-mêmes (écart-type moyen 0,22–0,57 contre 1,01, <em>p</em> &lt; 0,001 pour les trois modèles) : c'est
-l'« aplatissement » décrit par Wang et al. (2024). Enfin, un jumeau ne ressemble pas plus à son propre participant
-qu'aux autres (H5, exploratoire : <em>r</em> ≈ 0,40 dans les deux cas, <em>p</em> &gt; 0,13) : un profil de quelques lignes plus un
-TIPI ne capture rien d'individuel dans les jugements de typicalité.</p>
-<p><strong>En résumé.</strong> Les LLM sont de bons <em>annuaires</em> de la typicalité moyenne, mais de mauvais <em>participants</em> : ils ne
-reproduisent ni le niveau des notes, ni la variabilité entre personnes, ni le lien entre typicalité et vitesse, et les
-personas y ajoutent des différences culturelles absentes chez nos volontaires. Pour l'usage en études de marché qui a
-motivé ce projet, cela suggère que des personas courtes simulent un stéréotype de population plutôt que des individus.</p>
+des humains (<em>r</em> = 0,76 pour Sonnet, 0,67 pour Haiku, 0,62 pour Mistral), mais elles sont plus basses (moyenne humaine
+6,3/7, dont 70 % de notes 7, contre 5,0–5,5 pour les modèles).</p>
+<p><strong>Prédire la vitesse humaine (H2) : un avantage humain, mais non démontré.</strong> La typicalité humaine explique 21 % de
+variance du TR moyen par item au-delà de la fréquence et de la longueur, celle des LLM 4 à 9 %. Mais la différence
+entre les corrélations humains/LLM n'est pas significative (IC 95 % bootstrap de r(humains) − r(LLM) incluant 0 pour
+les trois modèles). De plus la typicalité humaine vient des mêmes participants que les TR, ce qui l'avantage, et la
+fréquence utilisée est celle des mots français alors que la plupart des participants ont vu les mots en portugais.</p>
+<p><strong>La « vitesse » des LLM (H6) n'a pas pu être mesurée.</strong> Claude Haiku n'a produit aucun jeton de raisonnement dans
+99 % des appels, et la probabilité du « oui » de Mistral est au plafond pour presque tous les membres (médiane 0,9986).
+L'absence de corrélation avec le TR humain est donc un échec de la mesure, pas un résultat ; il faudrait des items plus
+difficiles, un modèle qui raisonne réellement, et la langue des participants.</p>
+<p><strong>Personas et variabilité (H3, H4, H5).</strong> Entre personas génériques, les notes divergent plus pour les catégories
+culturelles que naturelles, pour les trois modèles ; chez nos participants, pas de différence (écart-type 0,97 contre
+1,05). Mais les deux groupes ne sont pas comparables : les personas couvrent des âges et des pays francophones variés,
+alors que 14 de nos 15 participants sont des étudiants lusophones ; et ce contraste ne repose que sur 3 catégories
+contre 3. On ne peut donc pas conclure que les personas « inventent » des différences culturelles — seulement que, dans
+les modèles, l'âge et le pays d'une persona changent davantage les notes des catégories culturelles. Les jumeaux des
+participants, à une note par item comme les humains, sont plus homogènes que les participants pour les deux Claude
+(écart-type 0,31–0,43 contre 1,01, <em>p</em> &lt; 0,001), pas nettement pour Mistral (0,89, <em>p</em> = 0,10) : l'« aplatissement »
+décrit par Wang et al. (2024) se retrouve, mais dépend du modèle. Enfin, rien n'indique qu'un jumeau ressemble plus à
+son participant qu'aux autres (H5, exploratoire, 12 paires, <em>p</em> ≥ 0,09) ; avec 70 % de notes au plafond chez les humains,
+ce test avait peu de chances de détecter une ressemblance individuelle.</p>
+<p><strong>En résumé.</strong> L'effet de typicalité humain est solide. Côté LLM, les modèles reproduisent l'ordre moyen de typicalité
+mais ni son niveau ni, pour les Claude, la variabilité entre personnes ; les autres comparaisons (prédiction de la
+vitesse, effets culturels des personas, ressemblance individuelle) restent indéterminées avec cet échantillon. Pour
+l'usage en études de marché qui a motivé ce projet, c'est un rappel que des personas courtes donnent une moyenne
+plausible mais une population trop homogène.</p>
 <h2 id="6.-Limites">6. Limites<a class="anchor-link" href="#6.-Limites">¶</a></h2><ul>
-<li><strong>Échantillon</strong> : 15 participants valides (16 collectés), recrutés par convenance, majoritairement lusophones
-(12 en portugais, 3 en français, aucun en anglais) et sur téléphone (11/15). L'effet H1 est robuste, mais les
-comparaisons entre langues ou appareils ne sont que descriptives ; une absence d'effet (H3 chez les humains, H5, H6)
-n'est pas une preuve d'absence.</li>
-<li><strong>Passation en ligne</strong> : appareils et conditions variables, TR au toucher plus lents et bruités. L'analyse principale
-est intra-participant (une pente par personne), ce qui neutralise les différences de niveau.</li>
-<li><strong>Typicalité et fréquence</strong> sont corrélées. H2 contrôle la fréquence française (Lexique) ; elle est imparfaite pour
-les passations en portugais, et trois items n'ont pas de fréquence (<em>noix de coco</em>, <em>pomme de terre</em>, <em>influenceur</em>).</li>
-<li><strong>Stimuli</strong> choisis à la main (vocabulaire courant, traduits dans les trois langues) plutôt que tirés des normes
-publiées (Bueno &amp; Megherbi, 2009) ; la typicalité utilisée est celle de nos propres participants.</li>
-<li><strong>LLM</strong> : résultats propres à trois modèles d'une date donnée (versions archivées avec chaque réponse) ; les Claude
-n'acceptent pas le réglage de température ; les exemples classiques de typicalité figurent sans doute dans leurs
-données d'entraînement. Les personas sont des descriptions courtes, bien plus pauvres que les entretiens de Park et al. (2024).</li>
-<li><strong>Écarts au plan</strong> : tous datés et antérieurs aux données humaines (PREREG.md, amendements 1 à 5 : langues, délai
-de 4 s, pauses, « mot inconnu », modèles Mistral, règle d'inclusion).</li>
+<li><strong>Échantillon</strong> : 15 participants valides (16 collectés), recrutés par convenance, dont 14 lusophones natifs
+(12 passations en portugais, 3 en français), 11 sur téléphone. Les comparaisons entre langues ou appareils ne sont pas
+possibles ; une absence d'effet n'est pas une preuve d'absence.</li>
+<li><strong>Stimuli</strong> : choisis à la main et traduits ; certains se sont révélés ambigus (<em>réfrigérateur</em>, <em>four</em>, <em>télévision</em>
+comme meubles ; <em>étudiant</em> comme métier ; <em>olive</em> comme fruit, et <em>fruta</em> ≠ <em>fruto</em> en portugais). Ces items n'affectent
+H1 que par leurs essais corrects, et l'effet persiste sans eux, mais ils pèsent sur l'exactitude globale.</li>
+<li><strong>Effet plafond des notes</strong> : 70 % de 7 chez les humains, ce qui restreint la variance utile pour H2, H4 et H5.</li>
+<li><strong>Passation en ligne</strong> : appareils et conditions variables ; l'analyse principale, intra-participant, neutralise les
+différences de niveau.</li>
+<li><strong>Typicalité et fréquence</strong> sont corrélées ; la fréquence (Lexique) est celle du français, imparfaite pour les
+passations en portugais, et 2 membres n'ont pas de fréquence.</li>
+<li><strong>LLM</strong> : trois modèles à une date donnée (versions archivées avec chaque réponse) ; personas génériques et
+vérification H6 en français alors que les participants étaient surtout lusophones ; variante B testée seulement sur
+Sonnet (et Haiku, marginalement) ; les exemples classiques de typicalité figurent sans doute dans les données
+d'entraînement ; personas bien plus pauvres que les entretiens de Park et al. (2024).</li>
+<li><strong>Écarts au plan</strong> : tous datés et antérieurs aux données humaines (PREREG.md, amendements 1 à 5). Après la collecte,
+une relecture critique a corrigé le rapport : modèle mixte ramené à la formule pré-enregistrée (sans interaction),
+écart-type des jumeaux calculé sur une note par jumeau, test de H3 sur les items retiré (descriptif seulement),
+ajout d'un intervalle bootstrap pour H2 et d'une analyse exploratoire sans les items ambigus.</li>
 </ul>
 <h2 id="7.-Reproduire">7. Reproduire<a class="anchor-link" href="#7.-Reproduire">¶</a></h2><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/AleBastos25/hss-typicalite<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>hss-typicalite
 uv<span class="w"> </span>sync<span class="w">                                          </span><span class="c1"># dépendances (pyproject.toml / uv.lock)</span>

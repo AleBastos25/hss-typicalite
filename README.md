@@ -15,16 +15,18 @@ pour savoir s'ils reproduisent les jugements humains et s'ils prédisent les tem
 
 ## Résultats en bref
 
-16 participants collectés les 6 et 7 décembre 2026, **15 valides** (12 en portugais, 3 en français ; 11 sur téléphone) ;
-30 personas génériques et 16 jumeaux numériques × 3 LLM (Claude Sonnet 5.5, Claude Haiku 5.5, Mistral Large).
+16 participants collectés les 6 et 7 décembre 2026, **15 valides** (dont 14 lusophones natifs ; 12 passations en portugais,
+3 en français ; 11 sur téléphone) ; 30 personas génériques et 12 jumeaux numériques comparables × 3 LLM
+(Claude Sonnet 5.5, Claude Haiku 5.5, Mistral Large).
 
 - **H1 – effet de typicalité humain : confirmé.** 13 participants sur 15 vérifient plus vite les membres typiques ;
-  environ −7 % de TR par point de typicalité (*t*(14) = −4,06, *p* < 0,001, *d* = −1,05), confirmé par les deux analyses de sensibilité.
-- **Les LLM retrouvent l'ordre de typicalité** (*r* = 0,62–0,76 avec les notes humaines) mais notent plus sévèrement.
-- **Ils prédisent mal la vitesse humaine** (H2 : 4–9 % de variance contre 21 % pour la typicalité humaine ;
-  H6 : leur « hésitation », logprobs ou jetons de raisonnement, n'a aucun lien avec le TR humain).
-- **Les personas inventent des différences culturelles absentes chez les humains (H3) et aplatissent la variabilité
-  entre personnes (H4)** ; un jumeau ne ressemble pas plus à son participant qu'aux autres (H5, exploratoire).
+  environ −7 % de TR par point de typicalité (*t*(14) = −4,06, *p* < 0,001, *d* = −1,05), confirmé par toutes les
+  analyses de sensibilité.
+- **Les LLM retrouvent l'ordre de typicalité** (*r* = 0,62–0,76 avec les notes humaines) mais notent plus bas.
+- **Les jumeaux Claude sont trop homogènes** (écart-type entre jumeaux 0,3–0,4 contre 1,0 entre humains) ; pas nettement pour Mistral.
+- **Indéterminé avec cet échantillon** : la prédiction de la vitesse humaine par les LLM (H2, différence non
+  significative), l'effet culturel des personas (H3, groupes non comparables), la ressemblance jumeau–participant (H5).
+  La mesure de la « vitesse » des LLM (H6) a échoué (plafond, pas de raisonnement).
 
 ## Contenu du dépôt
 

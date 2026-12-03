@@ -1,4 +1,4 @@
-// Expérience de vérification catégorielle + jugements de typicalité, en français ou en anglais.
+// Expérience de vérification catégorielle + jugements de typicalité, en français, anglais ou portugais.
 // Voir README.md pour le protocole. Paramètres d'URL : ?mode=pilot | ?mode=test
 "use strict";
 
