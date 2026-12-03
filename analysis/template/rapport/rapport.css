@@ -1,0 +1,85 @@
+/* Identité du rapport : une feuille de rapport posée sur le cahier de l'expérience.
+   Même papier, même encre, même marge rouge ; texte en colonne de lecture, code replié. */
+:root {
+  --papier: #f6f8fc; --feuille: #ffffff; --ligne: #e1e8f5; --ligne-forte: #c3d1ea; --marge: #eab3b3;
+  --encre: #1d3a8a; --graphite: #2b2f3a; --gris: #5f6676; --vert: #24734a;
+  --f: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --jp-ui-font-family: var(--f); --jp-content-font-family: var(--f); --jp-code-font-family: var(--mono);
+  --jp-content-font-color1: var(--graphite); --jp-layout-color0: var(--feuille); --jp-cell-editor-background: #f3f6fb;
+}
+html { background: var(--papier); scroll-behavior: smooth; }
+body.rapport { background: var(--papier); color: var(--graphite); font-family: var(--f); margin: 0; padding: 0; }
+
+/* La feuille : colonne de lecture, marge rouge du cahier sur le bord gauche */
+.feuille {
+  max-width: 46rem; margin: 40px auto 80px; padding: 56px 56px 64px 76px; background: var(--feuille);
+  box-shadow: 0 1px 2px rgba(29, 58, 138, .08), 0 8px 28px rgba(29, 58, 138, .06);
+  background-image: linear-gradient(to right, transparent 47px, var(--marge) 47px, var(--marge) 48px, transparent 48px);
+}
+.jp-Cell { padding: 0 !important; margin: 0; }
+.jp-Cell-inputWrapper, .jp-Cell-outputWrapper { margin: 0; }
+.jp-InputPrompt, .jp-OutputPrompt, .jp-Collapser { display: none !important; }
+.jp-RenderedHTMLCommon { font-family: var(--f); font-size: 17px; line-height: 1.62; color: var(--graphite); padding: 0 !important; }
+.jp-RenderedHTMLCommon p, .jp-RenderedHTMLCommon li { max-width: 40rem; }
+.jp-RenderedHTMLCommon a { color: var(--encre); text-underline-offset: 3px; }
+.jp-RenderedHTMLCommon strong { color: #1b1f29; }
+.jp-RenderedHTMLCommon code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 1px 5px; border-radius: 4px; }
+.jp-RenderedHTMLCommon .anchor-link { display: none; }
+
+/* Titres : le titre du rapport en grand ; sections en graphite, sous-sections en encre */
+.jp-RenderedHTMLCommon h1 { font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -.015em; margin: 0 0 18px; color: var(--graphite); }
+.jp-RenderedHTMLCommon h1 + p { color: var(--gris); font-size: 15px; }
+.jp-RenderedHTMLCommon h2 { font-size: 26px; font-weight: 800; margin: 56px 0 14px; padding-top: 22px; border-top: 2px solid var(--ligne-forte); color: var(--graphite); }
+.jp-RenderedHTMLCommon h3 { font-size: 19px; font-weight: 700; margin: 36px 0 8px; color: var(--encre); }
+
+/* Tableaux de résultats : sobres, chiffres alignés */
+.jp-RenderedHTMLCommon table { border-collapse: collapse; font-size: 14px; margin: 14px 0 22px; font-variant-numeric: tabular-nums; border: 0; }
+.jp-RenderedHTMLCommon thead { border-bottom: 2px solid var(--encre); }
+.jp-RenderedHTMLCommon th { font-weight: 700; color: var(--graphite); text-align: right; padding: 6px 10px; background: transparent; }
+.jp-RenderedHTMLCommon td { padding: 5px 10px; text-align: right; border-bottom: 1px solid var(--ligne); }
+.jp-RenderedHTMLCommon tbody tr:nth-child(odd), .jp-RenderedHTMLCommon tbody tr:hover { background: transparent; }
+.jp-RenderedHTMLCommon tbody th { text-align: left; font-weight: 400; color: var(--gris); }
+.jp-OutputArea-output { overflow-x: auto; }
+
+/* Figures pleine largeur de colonne */
+.jp-RenderedImage img { max-width: 100%; height: auto; display: block; margin: 8px 0 20px; }
+
+/* Sorties texte (résultats de tests) : bloc discret à filet d'encre */
+.jp-OutputArea-output pre { font-family: var(--mono); font-size: 13.5px; line-height: 1.5; color: var(--graphite);
+  background: #f3f6fb; border-left: 3px solid var(--encre); padding: 10px 14px; margin: 6px 0 18px; white-space: pre-wrap; }
+
+/* Code replié : présent pour qui veut vérifier, hors du chemin de lecture */
+details.code { margin: 4px 0 6px; }
+details.code > summary { cursor: pointer; color: var(--gris); font-size: 13px; list-style: none; width: max-content; padding: 2px 0; }
+details.code > summary::before { content: "▸ "; color: var(--encre); }
+details.code[open] > summary::before { content: "▾ "; }
+details.code > summary:hover { color: var(--encre); }
+details.code .jp-InputArea { border: 1px solid var(--ligne); border-radius: 6px; overflow: hidden; }
+details.code pre { font-family: var(--mono); font-size: 13px; margin: 0; padding: 12px 14px; background: #f3f6fb; overflow-x: auto; }
+:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+
+/* Sommaire latéral (écrans larges) ; l'échelle d'encre de l'expérience sert de signature */
+.sommaire { display: none; }
+@media (min-width: 1240px) {
+  .sommaire { display: block; position: fixed; top: 40px; left: calc(50% - 23rem - 250px); width: 210px; font-size: 14px; }
+  .sommaire ol { list-style: none; padding: 0; margin: 16px 0 0; }
+  .sommaire li { margin: 0 0 8px; }
+  .sommaire a { color: var(--gris); text-decoration: none; display: block; padding-left: 10px; border-left: 2px solid transparent; }
+  .sommaire a:hover { color: var(--encre); }
+  .sommaire a.ici { color: var(--encre); font-weight: 700; border-left-color: var(--encre); }
+}
+.echelle-encre { display: flex; gap: 4px; }
+.echelle-encre i { width: 18px; height: 22px; border: 1.5px solid var(--encre); border-radius: 4px; }
+.echelle-encre i:nth-child(1) { background: #fff; } .echelle-encre i:nth-child(2) { background: #e3e9f6; }
+.echelle-encre i:nth-child(3) { background: #c4d0ec; } .echelle-encre i:nth-child(4) { background: #96aada; }
+.echelle-encre i:nth-child(5) { background: #6a83c3; } .echelle-encre i:nth-child(6) { background: #3c5aa6; }
+.echelle-encre i:nth-child(7) { background: var(--encre); }
+
+@media (max-width: 760px) {
+  .feuille { margin: 0; padding: 28px 18px 40px 34px; box-shadow: none;
+    background-image: linear-gradient(to right, transparent 21px, var(--marge) 21px, var(--marge) 22px, transparent 22px); }
+  .jp-RenderedHTMLCommon h1 { font-size: 27px; }
+  .jp-RenderedHTMLCommon { font-size: 16px; }
+}
+@media print { .sommaire, details.code { display: none; } .feuille { box-shadow: none; margin: 0; } }

@@ -1,0 +1,46 @@
+{#- Rapport : gabarit lab + identité « cahier » (rapport.css). Code replié, sommaire latéral, sans MathJax ni RequireJS. -#}
+{%- extends 'lab/index.html.j2' -%}
+
+{%- block html_head_js -%}{%- endblock html_head_js -%}
+{%- block html_head_js_mathjax -%}{%- endblock html_head_js_mathjax -%}
+{%- block html_head_js_mermaidjs -%}{%- endblock html_head_js_mermaidjs -%}
+
+{% block extra_css %}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@400&display=swap">
+{% endblock extra_css %}
+
+{%- block html_head_css -%}
+<style>{% include 'rapport.css' %}</style>
+{%- endblock html_head_css -%}
+
+{% block input_group -%}
+<details class="code"><summary>Voir le code</summary>
+{{ super() }}
+</details>
+{% endblock input_group %}
+
+{%- block body_header -%}
+<body class="jp-Notebook rapport" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
+<nav class="sommaire" aria-label="Sommaire"><div class="echelle-encre" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><ol></ol></nav>
+<main class="feuille">
+{%- endblock body_header -%}
+
+{% block footer_js %}
+<script>
+// Sommaire : un lien par titre de section (h2), section courante surlignée.
+const ol = document.querySelector(".sommaire ol");
+const h2s = [...document.querySelectorAll("main h2")];
+h2s.forEach((h) => {
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#${h.id}">${h.textContent.replace(/¶$/, "")}</a>`;
+  ol.append(li);
+});
+const links = [...ol.querySelectorAll("a")];
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) links.forEach((a) => a.classList.toggle("ici", a.hash === "#" + CSS.escape(e.target.id)));
+}), { rootMargin: "0px 0px -70% 0px" });
+h2s.forEach((h) => io.observe(h));
+</script>
+{% endblock footer_js %}

@@ -45,7 +45,7 @@ pour savoir s'ils reproduisent les jugements humains et s'ils prédisent les tem
 git clone https://github.com/AleBastos25/hss-typicalite && cd hss-typicalite
 uv sync                                    # Python 3.12 + dépendances figées (uv.lock)
 uv run python stimuli/build_stimuli.py     # régénère les stimuli (télécharge Lexique si absent)
-uv run jupyter nbconvert --execute --to html analysis/rapport.ipynb --output-dir docs --output index
+uv run jupyter nbconvert --execute --to html --no-prompt --template analysis/template/rapport analysis/rapport.ipynb --output-dir docs --output index
 ```
 
 Le rapport se recalcule à partir des données archivées, sans clé d'API. Pour refaire passer les agents
