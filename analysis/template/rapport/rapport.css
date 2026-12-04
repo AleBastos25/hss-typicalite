@@ -11,12 +11,47 @@
 html { background: var(--papier); scroll-behavior: smooth; }
 body.rapport { background: var(--papier); color: var(--graphite); font-family: var(--f); margin: 0; padding: 0; }
 
-/* La feuille : colonne de lecture, marge rouge du cahier sur le bord gauche */
-.feuille {
-  max-width: 46rem; margin: 40px auto 80px; padding: 56px 56px 64px 76px; background: var(--feuille);
+/* Couverture : bandeau à l'encre, réglure Seyès en filigrane (la page de garde du cahier) */
+.couverture { background-color: var(--encre); color: #fff;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(255,255,255,.07) 31px 32px); }
+.couverture .jp-Cell { max-width: 72rem; margin: 0 auto; padding: 64px 32px 52px !important; }
+.couverture .jp-RenderedHTMLCommon, .couverture .jp-RenderedHTMLCommon * { color: #fff !important; }
+.couverture .jp-RenderedHTMLCommon h1 { font-size: clamp(34px, 4.6vw, 58px); max-width: 22ch; margin-bottom: 22px; }
+.couverture .jp-RenderedHTMLCommon p { color: #d9e1f4 !important; font-size: 15px; max-width: 60rem; }
+.couverture .jp-RenderedHTMLCommon a { color: #fff !important; text-decoration-color: rgba(255,255,255,.5); }
+
+/* Cadre : panneau des hypothèses à gauche, rapport à droite */
+.cadre { max-width: 72rem; margin: 0 auto; padding: 36px 32px 80px; display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 40px; align-items: start; }
+.feuille { background: var(--feuille); padding: 48px 56px 64px 76px; min-width: 0;
   box-shadow: 0 1px 2px rgba(29, 58, 138, .08), 0 8px 28px rgba(29, 58, 138, .06);
-  background-image: linear-gradient(to right, transparent 47px, var(--marge) 47px, var(--marge) 48px, transparent 48px);
-}
+  background-image: linear-gradient(to right, transparent 47px, var(--marge) 47px, var(--marge) 48px, transparent 48px); }
+.panneau { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 14px; }
+.panneau-titre { font-weight: 800; font-size: 13px; color: var(--graphite); margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--graphite); }
+.panneau-titre:not(:first-child) { margin-top: 28px; }
+
+/* Verdicts : texte sobre, une pastille de couleur par statut */
+#verdicts ul { list-style: none; margin: 0; padding: 0; }
+#verdicts li { border-bottom: 1px solid var(--ligne); }
+#verdicts a { display: grid; grid-template-columns: 2.4rem 1fr; column-gap: 6px; padding: 10px 0; text-decoration: none; color: var(--graphite); }
+#verdicts a:hover .v-objet { color: var(--encre); text-decoration: underline; }
+.v-id { grid-row: span 3; font-weight: 800; font-size: 17px; color: var(--encre); }
+.v-statut { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.v-statut::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gris); }
+.v-ok .v-statut { color: var(--vert); } .v-ok .v-statut::before { background: var(--vert); }
+.v-partiel .v-statut { color: var(--encre); } .v-partiel .v-statut::before { background: var(--encre); }
+.v-nc .v-statut { color: var(--gris); }
+.v-inv .v-statut { color: var(--gris); } .v-inv .v-statut::before { background: transparent; border: 1.5px dashed var(--gris); }
+.v-objet { font-size: 14px; }
+.v-chiffre { font-size: 12.5px; color: var(--gris); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.sommaire { list-style: none; padding: 0; margin: 0; }
+.sommaire li { margin: 0 0 7px; }
+.sommaire a { color: var(--gris); text-decoration: none; display: block; padding-left: 10px; border-left: 2px solid transparent; }
+.sommaire a:hover { color: var(--encre); }
+.sommaire a.ici { color: var(--encre); font-weight: 700; border-left-color: var(--encre); }
+
+/* Fiches de résultats : chaque hypothèse dans un cadre à filet d'encre */
+.fiche { border: 1px solid var(--ligne-forte); border-top: 3px solid var(--encre); border-radius: 4px; padding: 4px 24px 12px; margin: 26px 0; scroll-margin-top: 16px; }
+.fiche .jp-RenderedHTMLCommon h3 { margin-top: 18px; }
 .jp-Cell { padding: 0 !important; margin: 0; }
 .jp-Cell-inputWrapper, .jp-Cell-outputWrapper { margin: 0; }
 .jp-InputPrompt, .jp-OutputPrompt, .jp-Collapser { display: none !important; }
@@ -59,27 +94,17 @@ details.code .jp-InputArea { border: 1px solid var(--ligne); border-radius: 6px;
 details.code pre { font-family: var(--mono); font-size: 13px; margin: 0; padding: 12px 14px; background: #f3f6fb; overflow-x: auto; }
 :focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
 
-/* Sommaire latéral (écrans larges) ; l'échelle d'encre de l'expérience sert de signature */
-.sommaire { display: none; }
-@media (min-width: 1240px) {
-  .sommaire { display: block; position: fixed; top: 40px; left: calc(50% - 23rem - 250px); width: 210px; font-size: 14px; }
-  .sommaire ol { list-style: none; padding: 0; margin: 16px 0 0; }
-  .sommaire li { margin: 0 0 8px; }
-  .sommaire a { color: var(--gris); text-decoration: none; display: block; padding-left: 10px; border-left: 2px solid transparent; }
-  .sommaire a:hover { color: var(--encre); }
-  .sommaire a.ici { color: var(--encre); font-weight: 700; border-left-color: var(--encre); }
+@media (max-width: 1080px) {
+  .cadre { grid-template-columns: 1fr; padding: 20px 0 40px; gap: 18px; }
+  .panneau { position: static; max-height: none; padding: 0 18px; }
+  .panneau-titre:nth-of-type(2), .sommaire { display: none; }
 }
-.echelle-encre { display: flex; gap: 4px; }
-.echelle-encre i { width: 18px; height: 22px; border: 1.5px solid var(--encre); border-radius: 4px; }
-.echelle-encre i:nth-child(1) { background: #fff; } .echelle-encre i:nth-child(2) { background: #e3e9f6; }
-.echelle-encre i:nth-child(3) { background: #c4d0ec; } .echelle-encre i:nth-child(4) { background: #96aada; }
-.echelle-encre i:nth-child(5) { background: #6a83c3; } .echelle-encre i:nth-child(6) { background: #3c5aa6; }
-.echelle-encre i:nth-child(7) { background: var(--encre); }
-
 @media (max-width: 760px) {
-  .feuille { margin: 0; padding: 28px 18px 40px 34px; box-shadow: none;
-    background-image: linear-gradient(to right, transparent 21px, var(--marge) 21px, var(--marge) 22px, transparent 22px); }
-  .jp-RenderedHTMLCommon h1 { font-size: 27px; }
+  .couverture .jp-Cell { padding: 36px 18px 30px !important; }
+  .feuille { padding: 28px 16px 40px 32px; box-shadow: none;
+    background-image: linear-gradient(to right, transparent 19px, var(--marge) 19px, var(--marge) 20px, transparent 20px); }
+  .fiche { padding: 2px 12px 8px; }
   .jp-RenderedHTMLCommon { font-size: 16px; }
 }
-@media print { .sommaire, details.code { display: none; } .feuille { box-shadow: none; margin: 0; } }
+@media print { .panneau, details.code { display: none; } .cadre { display: block; } .feuille { box-shadow: none; } }
+.feuille > .jp-Cell:first-child .jp-RenderedHTMLCommon h2 { margin-top: 0; padding-top: 0; border-top: 0; }

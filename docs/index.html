@@ -7307,12 +7307,47 @@ a.anchor-link {
 html { background: var(--papier); scroll-behavior: smooth; }
 body.rapport { background: var(--papier); color: var(--graphite); font-family: var(--f); margin: 0; padding: 0; }
 
-/* La feuille : colonne de lecture, marge rouge du cahier sur le bord gauche */
-.feuille {
-  max-width: 46rem; margin: 40px auto 80px; padding: 56px 56px 64px 76px; background: var(--feuille);
+/* Couverture : bandeau à l'encre, réglure Seyès en filigrane (la page de garde du cahier) */
+.couverture { background-color: var(--encre); color: #fff;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(255,255,255,.07) 31px 32px); }
+.couverture .jp-Cell { max-width: 72rem; margin: 0 auto; padding: 64px 32px 52px !important; }
+.couverture .jp-RenderedHTMLCommon, .couverture .jp-RenderedHTMLCommon * { color: #fff !important; }
+.couverture .jp-RenderedHTMLCommon h1 { font-size: clamp(34px, 4.6vw, 58px); max-width: 22ch; margin-bottom: 22px; }
+.couverture .jp-RenderedHTMLCommon p { color: #d9e1f4 !important; font-size: 15px; max-width: 60rem; }
+.couverture .jp-RenderedHTMLCommon a { color: #fff !important; text-decoration-color: rgba(255,255,255,.5); }
+
+/* Cadre : panneau des hypothèses à gauche, rapport à droite */
+.cadre { max-width: 72rem; margin: 0 auto; padding: 36px 32px 80px; display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 40px; align-items: start; }
+.feuille { background: var(--feuille); padding: 48px 56px 64px 76px; min-width: 0;
   box-shadow: 0 1px 2px rgba(29, 58, 138, .08), 0 8px 28px rgba(29, 58, 138, .06);
-  background-image: linear-gradient(to right, transparent 47px, var(--marge) 47px, var(--marge) 48px, transparent 48px);
-}
+  background-image: linear-gradient(to right, transparent 47px, var(--marge) 47px, var(--marge) 48px, transparent 48px); }
+.panneau { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 14px; }
+.panneau-titre { font-weight: 800; font-size: 13px; color: var(--graphite); margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--graphite); }
+.panneau-titre:not(:first-child) { margin-top: 28px; }
+
+/* Verdicts : texte sobre, une pastille de couleur par statut */
+#verdicts ul { list-style: none; margin: 0; padding: 0; }
+#verdicts li { border-bottom: 1px solid var(--ligne); }
+#verdicts a { display: grid; grid-template-columns: 2.4rem 1fr; column-gap: 6px; padding: 10px 0; text-decoration: none; color: var(--graphite); }
+#verdicts a:hover .v-objet { color: var(--encre); text-decoration: underline; }
+.v-id { grid-row: span 3; font-weight: 800; font-size: 17px; color: var(--encre); }
+.v-statut { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.v-statut::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gris); }
+.v-ok .v-statut { color: var(--vert); } .v-ok .v-statut::before { background: var(--vert); }
+.v-partiel .v-statut { color: var(--encre); } .v-partiel .v-statut::before { background: var(--encre); }
+.v-nc .v-statut { color: var(--gris); }
+.v-inv .v-statut { color: var(--gris); } .v-inv .v-statut::before { background: transparent; border: 1.5px dashed var(--gris); }
+.v-objet { font-size: 14px; }
+.v-chiffre { font-size: 12.5px; color: var(--gris); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.sommaire { list-style: none; padding: 0; margin: 0; }
+.sommaire li { margin: 0 0 7px; }
+.sommaire a { color: var(--gris); text-decoration: none; display: block; padding-left: 10px; border-left: 2px solid transparent; }
+.sommaire a:hover { color: var(--encre); }
+.sommaire a.ici { color: var(--encre); font-weight: 700; border-left-color: var(--encre); }
+
+/* Fiches de résultats : chaque hypothèse dans un cadre à filet d'encre */
+.fiche { border: 1px solid var(--ligne-forte); border-top: 3px solid var(--encre); border-radius: 4px; padding: 4px 24px 12px; margin: 26px 0; scroll-margin-top: 16px; }
+.fiche .jp-RenderedHTMLCommon h3 { margin-top: 18px; }
 .jp-Cell { padding: 0 !important; margin: 0; }
 .jp-Cell-inputWrapper, .jp-Cell-outputWrapper { margin: 0; }
 .jp-InputPrompt, .jp-OutputPrompt, .jp-Collapser { display: none !important; }
@@ -7355,31 +7390,26 @@ details.code .jp-InputArea { border: 1px solid var(--ligne); border-radius: 6px;
 details.code pre { font-family: var(--mono); font-size: 13px; margin: 0; padding: 12px 14px; background: #f3f6fb; overflow-x: auto; }
 :focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
 
-/* Sommaire latéral (écrans larges) ; l'échelle d'encre de l'expérience sert de signature */
-.sommaire { display: none; }
-@media (min-width: 1240px) {
-  .sommaire { display: block; position: fixed; top: 40px; left: calc(50% - 23rem - 250px); width: 210px; font-size: 14px; }
-  .sommaire ol { list-style: none; padding: 0; margin: 16px 0 0; }
-  .sommaire li { margin: 0 0 8px; }
-  .sommaire a { color: var(--gris); text-decoration: none; display: block; padding-left: 10px; border-left: 2px solid transparent; }
-  .sommaire a:hover { color: var(--encre); }
-  .sommaire a.ici { color: var(--encre); font-weight: 700; border-left-color: var(--encre); }
+@media (max-width: 1080px) {
+  .cadre { grid-template-columns: 1fr; padding: 20px 0 40px; gap: 18px; }
+  .panneau { position: static; max-height: none; padding: 0 18px; }
+  .panneau-titre:nth-of-type(2), .sommaire { display: none; }
 }
-.echelle-encre { display: flex; gap: 4px; }
-.echelle-encre i { width: 18px; height: 22px; border: 1.5px solid var(--encre); border-radius: 4px; }
-.echelle-encre i:nth-child(1) { background: #fff; } .echelle-encre i:nth-child(2) { background: #e3e9f6; }
-.echelle-encre i:nth-child(3) { background: #c4d0ec; } .echelle-encre i:nth-child(4) { background: #96aada; }
-.echelle-encre i:nth-child(5) { background: #6a83c3; } .echelle-encre i:nth-child(6) { background: #3c5aa6; }
-.echelle-encre i:nth-child(7) { background: var(--encre); }
-
 @media (max-width: 760px) {
-  .feuille { margin: 0; padding: 28px 18px 40px 34px; box-shadow: none;
-    background-image: linear-gradient(to right, transparent 21px, var(--marge) 21px, var(--marge) 22px, transparent 22px); }
-  .jp-RenderedHTMLCommon h1 { font-size: 27px; }
+  .couverture .jp-Cell { padding: 36px 18px 30px !important; }
+  .feuille { padding: 28px 16px 40px 32px; box-shadow: none;
+    background-image: linear-gradient(to right, transparent 19px, var(--marge) 19px, var(--marge) 20px, transparent 20px); }
+  .fiche { padding: 2px 12px 8px; }
   .jp-RenderedHTMLCommon { font-size: 16px; }
 }
-@media print { .sommaire, details.code { display: none; } .feuille { box-shadow: none; margin: 0; } }</style></head><body class="jp-Notebook rapport" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<nav aria-label="Sommaire" class="sommaire"><div aria-hidden="true" class="echelle-encre"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><ol></ol></nav>
+@media print { .panneau, details.code { display: none; } .cadre { display: block; } .feuille { box-shadow: none; } }
+.feuille > .jp-Cell:first-child .jp-RenderedHTMLCommon h2 { margin-top: 0; padding-top: 0; border-top: 0; }</style></head><body class="jp-Notebook rapport" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
+<header class="couverture"></header>
+<div class="cadre">
+<nav aria-label="Verdicts et sommaire" class="panneau">
+<p class="panneau-titre">Hypothèses</p><div class="verdicts-slot"></div>
+<p class="panneau-titre">Sommaire</p><ol class="sommaire"></ol>
+</nav>
 <main class="feuille">
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9b5ed2db">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -7847,6 +7877,7 @@ langue maternelle (valides) : {'Portugais': 14, 'Autre': 1}
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><a id="h1"></a></p>
 <h3 id="4.3-H1-%E2%80%94-Effet-de-typicalit%C3%A9-chez-les-humains">4.3 H1 — Effet de typicalité chez les humains<a class="anchor-link" href="#4.3-H1-%E2%80%94-Effet-de-typicalit%C3%A9-chez-les-humains">¶</a></h3><p>Les membres sont répartis en trois classes de typicalité (tiers de la typicalité <em>leave-one-out</em>). Chaque ligne grise est un participant ; la ligne noire est la moyenne entre participants (± IC 95 %).</p>
 </div>
 </div>
@@ -8409,6 +8440,7 @@ mistral-large-2512        30  10800
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><a id="h2"></a></p>
 <h3 id="4.5-H2-%E2%80%94-La-typicalit%C3%A9-des-LLM-pr%C3%A9dit-elle-le-TR-humain-?">4.5 H2 — La typicalité des LLM prédit-elle le TR humain ?<a class="anchor-link" href="#4.5-H2-%E2%80%94-La-typicalit%C3%A9-des-LLM-pr%C3%A9dit-elle-le-TR-humain-?">¶</a></h3><p>Régression par item (72 membres) : TR moyen humain ~ fréquence + longueur + typicalité. Les items sans fréquence Lexique sont exclus de ce modèle.</p>
 </div>
 </div>
@@ -8428,7 +8460,7 @@ mistral-large-2512        30  10800
     <span class="n">f</span> <span class="o">=</span> <span class="n">smf</span><span class="o">.</span><span class="n">ols</span><span class="p">(</span><span class="sa">f</span><span class="s1">'TR_humain ~ log_freq + n_lettres + Q("</span><span class="si">{</span><span class="n">pred</span><span class="si">}</span><span class="s1">")'</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
     <span class="n">r</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">pearsonr</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="n">pred</span><span class="p">],</span> <span class="n">d</span><span class="o">.</span><span class="n">TR_humain</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'prédicteur'</span><span class="p">:</span> <span class="n">pred</span><span class="p">,</span> <span class="s1">'r avec TR'</span><span class="p">:</span> <span class="n">r</span><span class="p">,</span> <span class="s1">'p (r)'</span><span class="p">:</span> <span class="n">p</span><span class="p">,</span> <span class="s1">'β typicalité (ms/point)'</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'p (β)'</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">pvalues</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'ΔR² vs fréq.+longueur'</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">rsquared</span> <span class="o">-</span> <span class="n">base</span><span class="o">.</span><span class="n">rsquared</span><span class="p">})</span>
-<span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'prédicteur'</span><span class="p">))</span>
+<span class="n">res_h2</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'prédicteur'</span><span class="p">);</span> <span class="n">display</span><span class="p">(</span><span class="n">res_h2</span><span class="p">)</span>
 
 <span class="c1"># La différence r(humains) − r(LLM) est-elle fiable ? IC 95 % par bootstrap sur les items</span>
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="n">boot</span> <span class="o">=</span> <span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">models</span><span class="p">}</span>
@@ -8583,6 +8615,7 @@ mistral-large-2512        30  10800
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><a id="h6"></a></p>
 <h3 id="4.5-bis-%E2%80%94-H6-(exploratoire)-:-une-%C2%AB-vitesse-%C2%BB-pour-les-LLM-?">4.5 bis — H6 (exploratoire) : une « vitesse » pour les LLM ?<a class="anchor-link" href="#4.5-bis-%E2%80%94-H6-(exploratoire)-:-une-%C2%AB-vitesse-%C2%BB-pour-les-LLM-?">¶</a></h3><p>Un LLM n'a pas de temps de réponse. Deux analogues, mesurés <strong>sans persona</strong> sur la même tâche de vérification (« pouf : est-ce un meuble ? ») : la probabilité du jeton « oui » chez Mistral (hésitation = probabilité basse) et le nombre de jetons de raisonnement de Claude Haiku avant de répondre (délibération). On les compare au TR humain moyen par item (membres).</p>
 </div>
 </div>
@@ -8677,6 +8710,7 @@ mistral-large-2512        30  10800
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><a id="h3"></a></p>
 <h3 id="4.6-H3-%E2%80%94-Les-personas-varient-elles-davantage-pour-les-cat%C3%A9gories-culturelles-?">4.6 H3 — Les personas varient-elles davantage pour les catégories culturelles ?<a class="anchor-link" href="#4.6-H3-%E2%80%94-Les-personas-varient-elles-davantage-pour-les-cat%C3%A9gories-culturelles-?">¶</a></h3><p>Pour chaque item : écart-type des notes <strong>entre personas</strong> (LLM) et <strong>entre participants</strong> (humains).</p>
 </div>
 </div>
@@ -8767,6 +8801,7 @@ mistral-large-2512        30  10800
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><a id="h4"></a><a id="h5"></a></p>
 <h3 id="4.7-H4-et-H5-%E2%80%94-Jumeaux-num%C3%A9riques">4.7 H4 et H5 — Jumeaux numériques<a class="anchor-link" href="#4.7-H4-et-H5-%E2%80%94-Jumeaux-num%C3%A9riques">¶</a></h3><p>Chaque participant a un jumeau construit <strong>uniquement</strong> à partir de son profil et de son TIPI. H4 : la variance entre jumeaux est-elle plus faible qu'entre humains ? H5 (exploratoire) : le jumeau <em>i</em> ressemble-t-il plus à son humain qu'aux autres ?</p>
 </div>
 </div>
@@ -8789,7 +8824,7 @@ mistral-large-2512        30  10800
     <span class="c1"># sinon la moyenne de 5 échantillons réduirait artificiellement la variance des jumeaux.</span>
     <span class="n">raters</span> <span class="o">=</span> <span class="n">ratings_v</span><span class="o">.</span><span class="n">participant</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
     <span class="n">tw</span> <span class="o">=</span> <span class="n">J</span><span class="p">[</span><span class="n">J</span><span class="o">.</span><span class="n">participant</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">raters</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">J</span><span class="p">[</span><span class="s1">'sample'</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)]</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'participant'</span><span class="p">,</span> <span class="s1">'item_id'</span><span class="p">])</span><span class="o">.</span><span class="n">rating</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">twins</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">mdl</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">tw</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s1">'model'</span><span class="p">):</span>
         <span class="n">T</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s1">'participant'</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s1">'item_id'</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s1">'rating'</span><span class="p">)</span>
         <span class="n">Hm</span> <span class="o">=</span> <span class="n">ratings_v</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s1">'participant'</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s1">'item_id'</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s1">'rating'</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">T</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
@@ -8797,10 +8832,10 @@ mistral-large-2512        30  10800
         <span class="n">common</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">T</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">Hm</span><span class="o">.</span><span class="n">columns</span> <span class="ow">and</span> <span class="n">Hm</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">5</span> <span class="ow">and</span> <span class="n">T</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">]</span>
         <span class="n">w</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">wilcoxon</span><span class="p">(</span><span class="n">T</span><span class="p">[</span><span class="n">common</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">(),</span> <span class="n">Hm</span><span class="p">[</span><span class="n">common</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">(),</span> <span class="n">alternative</span><span class="o">=</span><span class="s1">'less'</span><span class="p">,</span> <span class="n">nan_policy</span><span class="o">=</span><span class="s1">'omit'</span><span class="p">)</span>
         <span class="n">perm</span> <span class="o">=</span> <span class="n">permutation_twins</span><span class="p">(</span><span class="n">Hm</span><span class="p">[</span><span class="n">common</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">T</span><span class="p">[</span><span class="n">common</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
-        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'modèle'</span><span class="p">:</span> <span class="n">mdl</span><span class="p">,</span> <span class="s1">'N paires'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">T</span><span class="p">),</span> <span class="s1">'items communs'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">common</span><span class="p">),</span> <span class="s1">'ET moyen jumeaux'</span><span class="p">:</span> <span class="n">T</span><span class="p">[</span><span class="n">common</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
+        <span class="n">twins</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'modèle'</span><span class="p">:</span> <span class="n">mdl</span><span class="p">,</span> <span class="s1">'N paires'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">T</span><span class="p">),</span> <span class="s1">'items communs'</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">common</span><span class="p">),</span> <span class="s1">'ET moyen jumeaux'</span><span class="p">:</span> <span class="n">T</span><span class="p">[</span><span class="n">common</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
                     <span class="s1">'ET moyen humains'</span><span class="p">:</span> <span class="n">Hm</span><span class="p">[</span><span class="n">common</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="s1">'p H4 (Wilcoxon)'</span><span class="p">:</span> <span class="n">w</span><span class="o">.</span><span class="n">pvalue</span><span class="p">,</span>
                     <span class="s1">'r jumeau↔son humain'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">perm</span><span class="p">[</span><span class="s1">'C'</span><span class="p">])),</span> <span class="s1">'r jumeau↔autres'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmean</span><span class="p">(</span><span class="n">perm</span><span class="p">[</span><span class="s1">'C'</span><span class="p">][</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">T</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)]),</span> <span class="s1">'p H5 (permutation)'</span><span class="p">:</span> <span class="n">perm</span><span class="p">[</span><span class="s1">'p'</span><span class="p">]})</span>
-    <span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'modèle'</span><span class="p">))</span>
+    <span class="n">res_twins</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">twins</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'modèle'</span><span class="p">);</span> <span class="n">display</span><span class="p">(</span><span class="n">res_twins</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8938,6 +8973,57 @@ claude-sonnet-5.5    0.969          0.740
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4a1cff9c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Synth%C3%A8se-des-hypoth%C3%A8ses">Synthèse des hypothèses<a class="anchor-link" href="#Synth%C3%A8se-des-hypoth%C3%A8ses">¶</a></h3><p>Verdict et chiffre clé de chaque hypothèse, calculés à partir des résultats ci-dessus (dans la version web, ce tableau sert de panneau latéral).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=faced5ad">
+<details class="code"><summary>Voir le code</summary>
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTML</span>
+<span class="n">fr</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">x</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">2</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="s2">","</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="s2">"−"</span><span class="p">)</span>
+<span class="n">pv</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="s2">"p &lt; 0,001"</span> <span class="k">if</span> <span class="n">p</span> <span class="o">&lt;</span> <span class="mf">.001</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"p = </span><span class="si">{</span><span class="n">fr</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+<span class="n">claude</span> <span class="o">=</span> <span class="n">res_twins</span><span class="p">[</span><span class="n">res_twins</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s1">'claude'</span><span class="p">)]</span>
+<span class="n">hk</span> <span class="o">=</span> <span class="n">V</span><span class="p">[</span><span class="n">V</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="s1">'haiku'</span><span class="p">)]</span>
+<span class="n">verdicts</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"H1"</span><span class="p">,</span> <span class="s2">"Confirmée"</span><span class="p">,</span> <span class="s2">"ok"</span><span class="p">,</span> <span class="s2">"Typique → vérifié plus vite"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fr</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">res_h1</span><span class="p">[</span><span class="s1">'moyenne'</span><span class="p">])</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">}</span><span class="s2"> % de TR par point, </span><span class="si">{</span><span class="n">pv</span><span class="p">(</span><span class="n">res_h1</span><span class="p">[</span><span class="s1">'p_unilatéral'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"H2"</span><span class="p">,</span> <span class="s2">"Non concluante"</span><span class="p">,</span> <span class="s2">"nc"</span><span class="p">,</span> <span class="s2">"Typicalité LLM → TR humain"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"ΔR² </span><span class="si">{</span><span class="n">fr</span><span class="p">(</span><span class="n">res_h2</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">models</span><span class="p">,</span><span class="w"> </span><span class="s1">'ΔR² vs fréq.+longueur'</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span><span class="si">}</span><span class="s2">–</span><span class="si">{</span><span class="n">fr</span><span class="p">(</span><span class="n">res_h2</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">models</span><span class="p">,</span><span class="w"> </span><span class="s1">'ΔR² vs fréq.+longueur'</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">}</span><span class="s2"> contre </span><span class="si">{</span><span class="n">fr</span><span class="p">(</span><span class="n">res_h2</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s1">'humains'</span><span class="p">,</span><span class="w"> </span><span class="s1">'ΔR² vs fréq.+longueur'</span><span class="p">])</span><span class="si">}</span><span class="s2"> ; écart non significatif"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"H3"</span><span class="p">,</span> <span class="s2">"Descriptive"</span><span class="p">,</span> <span class="s2">"nc"</span><span class="p">,</span> <span class="s2">"Personas : écart culturel"</span><span class="p">,</span> <span class="s2">"plus marqué chez les LLM ; groupes non comparables"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"H4"</span><span class="p">,</span> <span class="s2">"Partielle"</span><span class="p">,</span> <span class="s2">"partiel"</span><span class="p">,</span> <span class="s2">"Jumeaux plus homogènes"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Claude : </span><span class="si">{</span><span class="n">pv</span><span class="p">(</span><span class="n">claude</span><span class="p">[</span><span class="s1">'p H4 (Wilcoxon)'</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="si">}</span><span class="s2"> ; Mistral : </span><span class="si">{</span><span class="n">pv</span><span class="p">(</span><span class="n">res_twins</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">like</span><span class="o">=</span><span class="s1">'mistral'</span><span class="p">,</span><span class="w"> </span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="s1">'p H4 (Wilcoxon)'</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"H5"</span><span class="p">,</span> <span class="s2">"Non concluante"</span><span class="p">,</span> <span class="s2">"nc"</span><span class="p">,</span> <span class="s2">"Jumeau ≈ son participant"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">res_twins</span><span class="p">[</span><span class="s1">'N paires'</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="s2"> paires, </span><span class="si">{</span><span class="n">pv</span><span class="p">(</span><span class="n">res_twins</span><span class="p">[</span><span class="s1">'p H5 (permutation)'</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span><span class="si">}</span><span class="s2"> au mieux"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"H6"</span><span class="p">,</span> <span class="s2">"Mesure invalide"</span><span class="p">,</span> <span class="s2">"inv"</span><span class="p">,</span> <span class="s2">"« Hésitation » LLM → TR humain"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fr</span><span class="p">(</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">hk</span><span class="o">.</span><span class="n">reasoning_tokens</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2"> % d'appels sans raisonnement ; P(oui) au plafond"</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">HTML</span><span class="p">(</span><span class="s1">'&lt;div id="verdicts"&gt;&lt;ul&gt;'</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s1">'&lt;li class="v-</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">"&gt;&lt;a href="#</span><span class="si">{</span><span class="n">h</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s1">"&gt;&lt;span class="v-id"&gt;</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s1">&lt;/span&gt;&lt;span class="v-statut"&gt;</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s1">&lt;/span&gt;'</span>
+    <span class="sa">f</span><span class="s1">'&lt;span class="v-objet"&gt;</span><span class="si">{</span><span class="n">o</span><span class="si">}</span><span class="s1">&lt;/span&gt;&lt;span class="v-chiffre"&gt;</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s1">&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;'</span> <span class="k">for</span> <span class="n">h</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">o</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">verdicts</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"&lt;/ul&gt;&lt;/div&gt;"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</details>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div id="verdicts"><ul><li class="v-ok"><a href="#h1"><span class="v-id">H1</span><span class="v-statut">Confirmée</span><span class="v-objet">Typique → vérifié plus vite</span><span class="v-chiffre">−6,6 % de TR par point, p &lt; 0,001</span></a></li><li class="v-nc"><a href="#h2"><span class="v-id">H2</span><span class="v-statut">Non concluante</span><span class="v-objet">Typicalité LLM → TR humain</span><span class="v-chiffre">ΔR² 0,04–0,09 contre 0,21 ; écart non significatif</span></a></li><li class="v-nc"><a href="#h3"><span class="v-id">H3</span><span class="v-statut">Descriptive</span><span class="v-objet">Personas : écart culturel</span><span class="v-chiffre">plus marqué chez les LLM ; groupes non comparables</span></a></li><li class="v-partiel"><a href="#h4"><span class="v-id">H4</span><span class="v-statut">Partielle</span><span class="v-objet">Jumeaux plus homogènes</span><span class="v-chiffre">Claude : p &lt; 0,001 ; Mistral : p = 0,099</span></a></li><li class="v-nc"><a href="#h5"><span class="v-id">H5</span><span class="v-statut">Non concluante</span><span class="v-objet">Jumeau ≈ son participant</span><span class="v-chiffre">12 paires, p = 0,091 au mieux</span></a></li><li class="v-inv"><a href="#h6"><span class="v-id">H6</span><span class="v-statut">Mesure invalide</span><span class="v-objet">« Hésitation » LLM → TR humain</span><span class="v-chiffre">99 % d'appels sans raisonnement ; P(oui) au plafond</span></a></li></ul></div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1451f764">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -9027,16 +9113,34 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
 </div>
 </div>
 </main>
+</div>
 </body>
 <script>
-// Sommaire : un lien par titre de section (h2), section courante surlignée.
-const ol = document.querySelector(".sommaire ol");
-const h2s = [...document.querySelectorAll("main h2")];
-h2s.forEach((h) => {
-  const li = document.createElement("li");
-  li.innerHTML = `<a href="#${h.id}">${h.textContent.replace(/¶$/, "")}</a>`;
-  ol.append(li);
-});
+// Mise en page du rapport à partir des cellules du notebook (sans JS, le rapport reste lisible dans l'ordre du notebook).
+const main = document.querySelector("main.feuille");
+const cells = [...main.children];
+// 1. Couverture : la première cellule (titre, liens) passe dans le bandeau d'en-tête.
+document.querySelector(".couverture").append(cells[0]);
+// 2. Panneau : la synthèse calculée dans le notebook (#verdicts) devient le panneau latéral.
+const v = document.getElementById("verdicts");
+if (v) {
+  const cell = v.closest(".jp-Cell"), prev = cell.previousElementSibling;
+  document.querySelector(".verdicts-slot").append(v);
+  cell.remove();
+  if (prev && prev.textContent.includes("Synthèse des hypothèses")) prev.remove();
+}
+// 3. Fiches : chaque sous-section de résultats (titre h3) et les cellules qui la suivent forment une fiche.
+let fiche = null;
+for (const c of [...main.children]) {
+  const h2 = c.querySelector("h2"), h3 = c.querySelector("h3");
+  if (h2) { fiche = null; continue; }
+  if (h3 && /^4\./.test(h3.textContent.trim())) { fiche = document.createElement("article"); fiche.className = "fiche"; c.before(fiche); }
+  if (fiche) fiche.append(c);
+}
+// 4. Sommaire : un lien par section (h2), section courante surlignée.
+const ol = document.querySelector(".sommaire");
+const h2s = [...main.querySelectorAll("h2")];
+h2s.forEach((h) => { const li = document.createElement("li"); li.innerHTML = `<a href="#${h.id}">${h.textContent.replace(/¶$/, "")}</a>`; ol.append(li); });
 const links = [...ol.querySelectorAll("a")];
 const io = new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting) links.forEach((a) => a.classList.toggle("ici", a.hash === "#" + CSS.escape(e.target.id)));

@@ -23,20 +23,48 @@
 
 {%- block body_header -%}
 <body class="jp-Notebook rapport" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<nav class="sommaire" aria-label="Sommaire"><div class="echelle-encre" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><ol></ol></nav>
+<header class="couverture"></header>
+<div class="cadre">
+<nav class="panneau" aria-label="Verdicts et sommaire">
+  <p class="panneau-titre">Hypothèses</p><div class="verdicts-slot"></div>
+  <p class="panneau-titre">Sommaire</p><ol class="sommaire"></ol>
+</nav>
 <main class="feuille">
 {%- endblock body_header -%}
 
+{% block body_footer %}
+</main>
+</div>
+</body>
+{% endblock body_footer %}
+
 {% block footer_js %}
 <script>
-// Sommaire : un lien par titre de section (h2), section courante surlignée.
-const ol = document.querySelector(".sommaire ol");
-const h2s = [...document.querySelectorAll("main h2")];
-h2s.forEach((h) => {
-  const li = document.createElement("li");
-  li.innerHTML = `<a href="#${h.id}">${h.textContent.replace(/¶$/, "")}</a>`;
-  ol.append(li);
-});
+// Mise en page du rapport à partir des cellules du notebook (sans JS, le rapport reste lisible dans l'ordre du notebook).
+const main = document.querySelector("main.feuille");
+const cells = [...main.children];
+// 1. Couverture : la première cellule (titre, liens) passe dans le bandeau d'en-tête.
+document.querySelector(".couverture").append(cells[0]);
+// 2. Panneau : la synthèse calculée dans le notebook (#verdicts) devient le panneau latéral.
+const v = document.getElementById("verdicts");
+if (v) {
+  const cell = v.closest(".jp-Cell"), prev = cell.previousElementSibling;
+  document.querySelector(".verdicts-slot").append(v);
+  cell.remove();
+  if (prev && prev.textContent.includes("Synthèse des hypothèses")) prev.remove();
+}
+// 3. Fiches : chaque sous-section de résultats (titre h3) et les cellules qui la suivent forment une fiche.
+let fiche = null;
+for (const c of [...main.children]) {
+  const h2 = c.querySelector("h2"), h3 = c.querySelector("h3");
+  if (h2) { fiche = null; continue; }
+  if (h3 && /^4\./.test(h3.textContent.trim())) { fiche = document.createElement("article"); fiche.className = "fiche"; c.before(fiche); }
+  if (fiche) fiche.append(c);
+}
+// 4. Sommaire : un lien par section (h2), section courante surlignée.
+const ol = document.querySelector(".sommaire");
+const h2s = [...main.querySelectorAll("h2")];
+h2s.forEach((h) => { const li = document.createElement("li"); li.innerHTML = `<a href="#${h.id}">${h.textContent.replace(/¶$/, "")}</a>`; ol.append(li); });
 const links = [...ol.querySelectorAll("a")];
 const io = new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting) links.forEach((a) => a.classList.toggle("ici", a.hash === "#" + CSS.escape(e.target.id)));
