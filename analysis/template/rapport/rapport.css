@@ -108,3 +108,6 @@ details.code pre { font-family: var(--mono); font-size: 13px; margin: 0; padding
 }
 @media print { .panneau, details.code { display: none; } .cadre { display: block; } .feuille { box-shadow: none; } }
 .feuille > .jp-Cell:first-child .jp-RenderedHTMLCommon h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Graphiques SVG : largeur de colonne, proportions conservées */
+.jp-RenderedSVG, .jp-RenderedImage { overflow: visible; }
+.jp-RenderedSVG img, .jp-RenderedSVG svg, .jp-OutputArea-output img { max-width: 100%; width: 100%; height: auto; display: block; margin: 8px 0 20px; }
