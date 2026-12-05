@@ -43,8 +43,7 @@ const KEY_YES = "y", KEY_NO = "n"; // Y/N = yes/no ; la consigne française le r
 let LANG = "fr";      // "fr" | "en" | "pt"
 let VERSION = null;   // "courte" | "longue"
 
-jsPsych.data.addProperties({ participant: PARTICIPANT, session_type: SESSION_TYPE, device: DEVICE,
-  screen_w: window.innerWidth, screen_h: window.innerHeight });
+jsPsych.data.addProperties({ participant: PARTICIPANT, session_type: SESSION_TYPE, device: DEVICE });
 
 // ---------- Textes ----------
 // Les catégories : question de vérification et question de typicalité, dans chaque langue.
@@ -249,7 +248,7 @@ const languageChoice = {
 
 // ---------- Écran trop petit ----------
 const tooSmall = {
-  timeline: [{ type: jsPsychHtmlButtonResponse, choices: [], stimulus: () => `<p>${T.fr.tooSmall}</p><p lang="en">${T.en.tooSmall}</p>` }],
+  timeline: [{ type: jsPsychHtmlButtonResponse, choices: [], stimulus: () => `<p>${T.fr.tooSmall}</p><p lang="en">${T.en.tooSmall}</p><p lang="pt">${T.pt.tooSmall}</p>` }],
   conditional_function: () => window.innerWidth < 320,
 };
 
