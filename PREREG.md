@@ -87,3 +87,17 @@ Après un essai par l'auteur :
 - **Inclusion** : un participant entre dans l'analyse s'il a terminé au moins un bloc d'essais chronométrés (≥ 30 essais principaux), même s'il a abandonné ensuite, et s'il passe les critères d'exclusion.
 - **Analyse principale (inchangée)** : une pente par participant, **poids égal**, test *t* — la question porte sur l'effet chez les personnes.
 - **Analyses de sensibilité** : (1) modèle mixte sur tous les essais (pondère de fait par le nombre d'essais) ; (2) test *t* pondéré par le nombre d'essais « oui » corrects de chaque participant. Si les trois analyses divergent, la divergence est rapportée et discutée.
+
+### Amendement 6 (7 décembre 2026, **après** la collecte — écarts constatés sur les données)
+
+Écrit après avoir vu les données ; ces choix sont donc rapportés comme des écarts, avec l'analyse d'origine en sensibilité.
+
+- **Doublon.** Les sessions P-QOSE, P-O6AM et P-3102 viennent très probablement de la même personne (profil et TIPI
+  identiques, même téléphone, sessions consécutives). Les participants devant être indépendants, seule la **première
+  session** (P-QOSE) est gardée. L'analyse avec les sessions telles que collectées est rapportée en sensibilité.
+  La résolution d'écran est retirée des données publiées et n'est plus enregistrée.
+- **Arrêt de la collecte.** Les données ont été figées le 7 décembre 2026 à 0 h 17 (et non à 9 h) pour tenir l'échéance.
+  La page reste ouverte ; les sessions postérieures ne sont pas analysées.
+- **H2** est rapportée en deux parties : **H2a**, l'hypothèse ci-dessus (coefficient de la typicalité LLM au-delà de la
+  fréquence et de la longueur, test unilatéral comme pour H1) ; **H2b**, la comparaison avec la typicalité humaine.
+- Rappel : le délai de réponse est de 4 s (amendement 2), et non 2,5 s comme écrit dans « Exclusions ».

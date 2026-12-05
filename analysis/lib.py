@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parent.parent
 STIM = pd.read_csv(ROOT / "stimuli" / "stimuli.csv")
 NATURELLES = ["oiseau", "fruit", "meuble"]
 CULTURELLES = ["sport", "plat", "métier"]
+# Sessions refaites par une même personne (profil, TIPI et écran identiques, sessions consécutives) :
+# on garde la première session de cette personne (amendement 6).
+DOUBLONS = {"P-O6AM": "P-QOSE", "P-3102": "P-QOSE"}
 
 
 # ------------------------------------------------------------------ humains
@@ -55,12 +58,14 @@ def load_humans(folder: Path) -> dict[str, pd.DataFrame]:
     return {"trials": trials, "ratings": ratings, "profiles": pd.DataFrame(prof), "unknown": unk}
 
 
-def exclusions(trials: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Applique les critères pré-enregistrés. Renvoie (tableau par participant, essais retenus pour l'analyse des TR)."""
+def exclusions(trials: pd.DataFrame, doublons=DOUBLONS) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Applique les critères pré-enregistrés (+ doublons, amendement 6).
+    Renvoie (tableau par participant, essais retenus pour l'analyse des TR)."""
     per = trials.groupby("participant").agg(n_essais=("correct", "size"), exactitude=("correct", "mean"),
                                             sans_reponse=("timeout", "mean"), version=("version", "first"),
                                             appareil=("device", "first"), langue=("lang", "first"))
-    per["exclu"] = (per.n_essais < 30) | (per.exactitude < 0.80) | (per.sans_reponse > 0.20)  # ≥ 1 bloc complet
+    per["doublon"] = per.index.isin(list(doublons))
+    per["exclu"] = (per.n_essais < 30) | (per.exactitude < 0.80) | (per.sans_reponse > 0.20) | per.doublon  # ≥ 1 bloc complet
     keep = trials[~trials.participant.isin(per.index[per.exclu])]
     keep = keep[keep.correct & ~keep.timeout & (keep.rt >= 200)].copy()
     keep["log_rt"] = np.log(keep.rt)
@@ -76,6 +81,15 @@ def loo_typicality(ratings: pd.DataFrame, participants) -> pd.DataFrame:
     own = grid.rating.fillna(0)
     grid["typ_loo"] = (grid["sum"] - own) / (grid["count"] - grid.rating.notna())
     return grid[["participant", "item_id", "typ_loo", "rating"]].rename(columns={"rating": "typ_propre"})
+
+
+def h1_pipeline(trials: pd.DataFrame, ratings: pd.DataFrame, doublons=DOUBLONS, sans_items=()) -> pd.DataFrame:
+    """Toute la chaîne H1 (exclusions → typicalité leave-one-out → pentes), pour les analyses de sensibilité."""
+    per, kept = exclusions(trials, doublons)
+    valid = per.index[~per.exclu]
+    kept = kept.merge(loo_typicality(ratings[ratings.participant.isin(valid)], valid), on=["participant", "item_id"], how="left")
+    yes = kept[(kept.is_member == 1) & ~kept.item.isin(sans_items)]
+    return h1_slopes(yes)
 
 
 def mean_ci(x: np.ndarray, conf: float = 0.95) -> tuple[float, float, float]:

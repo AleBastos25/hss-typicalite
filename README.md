@@ -15,18 +15,25 @@ pour savoir s'ils reproduisent les jugements humains et s'ils prédisent les tem
 
 ## Résultats en bref
 
-16 participants collectés les 6 et 7 décembre 2026, **15 valides** (dont 14 lusophones natifs ; 12 passations en portugais,
-3 en français ; 11 sur téléphone) ; 30 personas génériques et 12 jumeaux numériques comparables × 3 LLM
-(Claude Sonnet 5.5, Claude Haiku 5.5, Mistral Large).
+16 sessions collectées les 6 et 7 décembre 2026 (données figées le 7 décembre à 0 h 17), **14 personnes valides**
+(dont 13 lusophones natives ; 11 passations en portugais, 3 en français ; 10 sur téléphone). Une personne a fait
+l'expérience trois fois : seule sa première session est gardée (amendement 6). S'y ajoutent 30 personas génériques et
+11 jumeaux numériques comparables × 3 LLM (Claude Sonnet 5.5, Claude Haiku 5.5, Mistral Large).
 
-- **H1 – effet de typicalité humain : confirmé.** 13 participants sur 15 vérifient plus vite les membres typiques ;
-  environ −7 % de TR par point de typicalité (*t*(14) = −4,06, *p* < 0,001, *d* = −1,05), confirmé par toutes les
+- **H1 – effet de typicalité humain : confirmé.** 12 participants sur 14 vérifient plus vite les membres typiques ;
+  environ −7 % de TR par point de typicalité (*t*(13) = −3,29, *p* = 0,003, *d* = −0,88), confirmé par toutes les
   analyses de sensibilité.
-- **Les LLM retrouvent l'ordre de typicalité** (*r* = 0,62–0,76 avec les notes humaines) mais notent plus bas.
-- **Les jumeaux Claude sont trop homogènes** (écart-type entre jumeaux 0,3–0,4 contre 1,0 entre humains) ; pas nettement pour Mistral.
-- **Indéterminé avec cet échantillon** : la prédiction de la vitesse humaine par les LLM (H2, différence non
-  significative), l'effet culturel des personas (H3, groupes non comparables), la ressemblance jumeau–participant (H5).
-  La mesure de la « vitesse » des LLM (H6) a échoué (plafond, pas de raisonnement).
+- **Les LLM retrouvent l'ordre de typicalité** (*r* = 0,65–0,77 avec les notes humaines) ; ils notent plus bas, surtout
+  parce que les humains notent presque tout 7.
+- **H2 – partiellement soutenue.** La typicalité LLM prédit le TR humain par item au-delà de la fréquence et de la
+  longueur (Sonnet *p* = 0,004 ; Haiku et Mistral *p* ≈ 0,035), sans faire significativement moins bien que la
+  typicalité humaine.
+- **Les jumeaux ne reproduisent pas la diversité humaine** : trop homogènes pour Claude (écart-type 0,3–0,4 contre 0,9),
+  bruités mais pas plus individualisés pour Mistral.
+- **Indéterminé avec cet échantillon** : l'effet culturel des personas (H3, groupes non comparables), la ressemblance
+  jumeau–participant (H5). La mesure de la « vitesse » des LLM (H6) a échoué (plafond, pas de raisonnement).
+
+La page de l'expérience reste ouverte, mais les sessions arrivées après le gel ne sont pas analysées.
 
 ## Contenu du dépôt
 
